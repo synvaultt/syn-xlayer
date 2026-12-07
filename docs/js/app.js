@@ -115,6 +115,11 @@
       async cancel(id) { const tx = await wv.cancel(id); await tx.wait(); },
       async setFrozen(f) { const tx = await wv.setFrozen(f); await tx.wait(); },
       async addPayee(a, label) { const tx = await wv.setPayee(a, true, label); await tx.wait(); },
+      async verify() {
+        const proc = new E.Contract(processor, ["function netlist(uint256) view returns (bytes)", "function circuitInfo(uint256) view returns (uint32,uint32,uint32,uint32)"], ro);
+        const [nl, info] = await Promise.all([proc.netlist(guardId), proc.circuitInfo(guardId)]);
+        return { onchain: E.keccak256(nl), info: info.map(Number), where: "chain" };
+      },
       canWrite: false, isOwner: false,
     };
     return be;
@@ -123,7 +128,7 @@
   // ------------------------------------------------------------------ UI
   const I = window.SynUI.I;
   const VIEWS = [["overview", "Overview", "home"], ["pay", "Pay", "send"], ["activity", "Activity", "list"], ["payees", "Allowlist", "users"], ["circuit", "Circuit", "chip"]];
-  let be, S, view = "overview", lastNew = -1;
+  let be, S, view = "overview", lastNew = -1, actFilter = "all";
   const toast = (html, kind = "") => {
     const t = $("#toast");
     t.className = "pointer-events-auto fixed bottom-24 left-4 right-4 z-50 sm:left-auto max-w-sm rounded-xl border bg-surface-2 px-4 py-3 text-[15px] shadow-xl transition-all duration-300 lg:bottom-6 lg:right-6 " + (kind === "block" ? "border-alert/50" : "border-line");
@@ -163,7 +168,7 @@
     const canRelease = withAction && p.status === 2 && be.canWrite;
     const etaTxt = p.status === 2 ? (S.now >= p.eta ? "ready" : "in " + Math.ceil((p.eta - S.now) / 3600) + "h") : "";
     const label = st === "blocked" ? "Blocked" : st;
-    return `<div class="flex items-center gap-3 border-t border-line py-3 first:border-t-0 ${p.id === lastNew ? "animate-rise" : ""}">
+    return `<div data-pid="${p.id}" class="-mx-2 flex cursor-pointer items-center gap-3 rounded-xl border-t border-line px-2 py-3 transition first:border-t-0 hover:bg-surface-2 ${p.id === lastNew ? "animate-rise" : ""}">
       <div class="grid size-9 shrink-0 place-items-center rounded-full bg-surface-2 font-display text-[13px] font-semibold text-muted">${initials(payeeName(p.to))}</div>
       <div class="min-w-0 flex-1"><div class="truncate">${esc(payeeName(p.to))}</div><div class="truncate text-[13px] text-subtle">${esc(p.memo || "")}</div></div>
       <div class="hidden sm:block"><span class="badge badge-${st}">${label}</span> ${etaTxt ? `<span class="text-xs text-subtle">${etaTxt}</span>` : ""}</div>
@@ -211,9 +216,17 @@
 
     const list = S.payments.slice().reverse();
     const empty = '<div class="py-8 text-center text-subtle">No payments yet. Run payroll, or try to drain the vault.</div>';
-    $("#actRows").innerHTML = list.length ? list.map((p) => row(p, true)).join("") : empty;
+    const F = [["all", "All"], ["paid", "Paid"], ["queued", "Queued"], ["blocked", "Blocked"]];
+    $("#actFilter").innerHTML = F.map(([k, l]) => { const n = k === "all" ? list.length : list.filter((p) => STATUS[p.status] === k).length; return `<button data-f="${k}" class="rounded-lg px-2.5 py-1 transition ${actFilter === k ? "bg-surface-2 text-ink" : "text-subtle hover:text-ink"}">${l} <span class="text-subtle">${n}</span></button>`; }).join("");
+    $$("#actFilter [data-f]").forEach((b) => b.onclick = () => { actFilter = b.dataset.f; render(); });
+    const fl = actFilter === "all" ? list : list.filter((p) => STATUS[p.status] === actFilter);
+    $("#actRows").innerHTML = fl.length ? fl.map((p) => row(p, true)).join("") : (list.length ? '<div class="py-8 text-center text-subtle">Nothing here.</div>' : empty);
     $("#recentRows").innerHTML = list.length ? list.slice(0, 5).map((p) => row(p, false)).join("") : empty;
-    $$("[data-release]").forEach((b) => b.onclick = () => doRelease(+b.dataset.release));
+    $$("[data-release]").forEach((b) => b.onclick = (e) => { e.stopPropagation(); doRelease(+b.dataset.release); });
+    $$("[data-pid]").forEach((r) => r.onclick = () => showPayment(+r.dataset.pid));
+    $("#addPayeeBtn").classList.toggle("hidden", !be.isOwner);
+    renderAlerts();
+    $("#cHash").textContent = localHash().slice(0, 18) + "…";
   }
 
   function drawBits(inp) {
@@ -261,7 +274,7 @@
       const kind = await animateVerdict(pre);
       const res = await be.pay(to, amount, memo);
       await refresh();
-      lastNew = S.payments.length - 1; render();
+      lastNew = S.payments.length - 1; render(); preview();
       const link = res.tx ? ` <a class="underline" href="${C.explorer}/tx/${res.tx}" target="_blank">tx</a>` : "";
       if (kind === "block") toast(`<b class="text-alert-text">Blocked.</b> ${fmt(amount)} to ${esc(payeeName(to))} stayed in the vault.${link}`, "block");
       else if (kind === "wait") toast(`Queued ${fmt(amount)} behind the timelock.${link}`);
@@ -298,6 +311,152 @@
     else { shade.style.opacity = "0"; panel.classList.add("translate-x-full"); setTimeout(() => h.classList.add("hidden"), 300); }
   }
 
+
+  // ---------------------------------------------------------------- sheet (details & forms)
+  function sheet(title, html) {
+    const s = $("#sheet"), box = $("#sheetBox"), sh = s.querySelector("[data-sclose]");
+    if (title === false) { sh.style.opacity = "0"; box.style.opacity = "0"; box.style.transform = ""; setTimeout(() => s.classList.add("hidden"), 300); return; }
+    $("#sheetTitle").textContent = title; $("#sheetBody").innerHTML = html;
+    s.classList.remove("hidden");
+    requestAnimationFrame(() => requestAnimationFrame(() => { sh.style.opacity = "1"; box.style.opacity = "1"; box.style.transform = "none"; }));
+  }
+  const closeSheet = () => sheet(false);
+
+  function showPayment(id) {
+    const p = S.payments[id]; if (!p) return;
+    const st = STATUS[p.status];
+    const r = p.reasons || {};
+    const why = p.status === 3 ? [r.notAllowed && "Address not on the allowlist", r.frozen && "Vault was frozen", r.overLimit && "Over the daily limit"].filter(Boolean) : [];
+    const when = new Date(p.createdAt * 1000).toLocaleString();
+    sheet("Payment #" + id, `
+      <div class="flex items-center gap-3"><div class="grid size-11 place-items-center rounded-full bg-surface-2 font-display font-semibold text-muted">${initials(payeeName(p.to))}</div>
+        <div class="min-w-0 flex-1"><div class="truncate font-medium">${esc(payeeName(p.to))}</div><div class="truncate font-mono text-[12px] text-subtle">${esc(p.to)}</div></div></div>
+      <div class="mt-5 font-display text-4xl font-semibold tracking-[-.04em]"><span class="${p.status === 3 ? "strike" : ""}">${fmt(p.amount)}</span></div>
+      <div class="mt-2"><span class="badge badge-${st}">${st}</span></div>
+      <dl class="mt-5 divide-y divide-line text-sm">
+        <div class="flex justify-between gap-4 py-2.5"><dt class="text-subtle">Memo</dt><dd class="text-right">${esc(p.memo || "—")}</dd></div>
+        <div class="flex justify-between gap-4 py-2.5"><dt class="text-subtle">Requested</dt><dd class="text-right">${when}</dd></div>
+        ${p.status === 2 ? `<div class="flex justify-between gap-4 py-2.5"><dt class="text-subtle">Release after</dt><dd class="text-right">${new Date(p.eta * 1000).toLocaleString()}</dd></div>` : ""}
+        ${why.length ? `<div class="flex justify-between gap-4 py-2.5"><dt class="text-subtle">Why Syn said no</dt><dd class="text-right text-alert-text">${why.join("<br>")}</dd></div>` : ""}
+        <div class="flex justify-between gap-4 py-2.5"><dt class="text-subtle">Decided by</dt><dd class="text-right">Syn Guard · 395 NAND</dd></div>
+      </dl>
+      <div class="mt-5 flex flex-wrap gap-2">
+        ${p.status === 2 && be.canWrite ? `<button class="btn btn-volt flex-1" id="shRelease">Release</button>` : ""}
+        ${p.status === 2 && be.isOwner ? `<button class="btn btn-danger flex-1" id="shCancel">Cancel</button>` : ""}
+        ${be.mode === "live" ? `<a class="btn flex-1" target="_blank" rel="noopener" href="${C.explorer}/address/${be.vault}">View vault on X Layer</a>` : ""}
+      </div>`);
+    const rb = $("#shRelease"); if (rb) rb.onclick = () => { closeSheet(); doRelease(id); };
+    const cb = $("#shCancel"); if (cb) cb.onclick = async () => { try { await be.cancel(id); closeSheet(); await refresh(); toast("Payment cancelled."); } catch (e) { toast(esc(e.shortMessage || e.message)); } };
+  }
+
+  function addPayeeForm() {
+    sheet("Add a person to the allowlist", `
+      <form id="apForm" class="flex flex-col gap-4">
+        <label class="flex flex-col gap-1.5"><span class="label">Wallet address</span><input id="apAddr" class="field font-mono text-sm" placeholder="0x…" required autocomplete="off"></label>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="flex flex-col gap-1.5"><span class="label">Name</span><input id="apName" class="field" placeholder="Maria Souza" required></label>
+          <label class="flex flex-col gap-1.5"><span class="label">City · team</span><input id="apCity" class="field" placeholder="Recife · Design"></label>
+        </div>
+        <p class="rounded-xl bg-surface-2 p-3 text-[13px] text-muted">Only the owner key can add people. A stolen operator key can't, so it can't send money to itself.</p>
+        <button class="btn btn-volt w-full !py-3">Add to allowlist</button>
+      </form>`);
+    $("#apForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const a = $("#apAddr").value.trim();
+      if (!/^0x[0-9a-fA-F]{40}$/.test(a)) return toast("That doesn't look like a wallet address (0x + 40 characters).");
+      const label = [$("#apName").value.trim(), $("#apCity").value.trim()].filter(Boolean).join(" · ");
+      try { await be.addPayee(a, label); closeSheet(); await refresh(); toast(`${esc(label.split(" · ")[0])} can now be paid.`); } catch (err) { toast(esc(err.shortMessage || err.message)); }
+    };
+  }
+
+  // ---------------------------------------------------------------- overview alerts
+  function renderAlerts() {
+    const out = [];
+    const blocked = S.payments.filter((p) => p.status === 3);
+    if (blocked.length) {
+      const b = blocked[blocked.length - 1];
+      out.push(`<button data-alert="${b.id}" class="animate-rise flex w-full items-center gap-3 rounded-2xl border border-alert/40 bg-alert-tint px-4 py-3 text-left">
+        <svg viewBox="0 0 64 64" class="size-6 shrink-0 text-ink"><rect x="27" y="4" width="10" height="15" fill="currentColor"/><rect x="27" y="45" width="10" height="15" fill="currentColor"/><line x1="12" y1="18.7" x2="52" y2="45.3" stroke="var(--volt)" stroke-width="10"/></svg>
+        <span class="flex-1 text-[15px]"><b class="text-alert-text">Syn said no.</b> ${fmt(b.amount)} to ${esc(payeeName(b.to))} was blocked. Nothing moved.</span><span class="text-sm text-subtle">Details →</span></button>`);
+    }
+    const q = S.payments.filter((p) => p.status === 2);
+    if (q.length) out.push(`<button data-go2="activity" class="flex w-full items-center gap-3 rounded-2xl border border-volt/40 bg-volt-tint px-4 py-3 text-left"><span class="badge badge-queued">Queued</span><span class="flex-1 text-[15px]">${q.length} payment${q.length > 1 ? "s" : ""} waiting for the timelock.</span><span class="text-sm text-subtle">Review →</span></button>`);
+    if (S.spent >= S.limit * 0.8) out.push(`<div class="flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3 text-[15px]"><span class="badge badge-queued">${Math.round((S.spent / S.limit) * 100)}%</span>Today's limit is almost used. Bigger payments will be blocked until tomorrow.</div>`);
+    if (S.frozen) out.unshift(`<div class="flex items-center gap-3 rounded-2xl border border-alert/40 bg-alert-tint px-4 py-3 text-[15px]"><span class="badge badge-blocked">Frozen</span>Every payment is blocked until the owner unfreezes the vault.</div>`);
+    $("#alerts").innerHTML = out.join("");
+    $$("[data-alert]").forEach((b) => b.onclick = () => showPayment(+b.dataset.alert));
+    $$("[data-go2]").forEach((b) => b.onclick = () => go(b.dataset.go2));
+  }
+
+  // ---------------------------------------------------------------- live preview while typing
+  let pvTimer = null, pvTok = 0;
+  function preview() {
+    clearTimeout(pvTimer);
+    pvTimer = setTimeout(async () => {
+      const el = $("#preview"), tok = ++pvTok;
+      const to = $("#to").value === "__custom" ? $("#customTo").value.trim() : $("#to").value;
+      const amount = parseFloat($("#amount").value);
+      if (!(amount > 0) || !/^0x[0-9a-fA-F]{40}$/.test(to || "")) { el.className = "-mt-1 flex min-h-[40px] items-center gap-2.5 rounded-xl border border-line bg-bg px-3 py-2 text-[13px] text-subtle"; el.textContent = "Enter a payee and an amount to preview the circuit."; return; }
+      try {
+        const r = await be.ask(to, amount, false); if (tok !== pvTok) return;
+        const k = r.allow ? "allow" : r.wait ? "wait" : "block";
+        const why = [r.reasons.notAllowed && "not on the allowlist", r.reasons.frozen && "vault frozen", r.reasons.overLimit && "over today's limit"].filter(Boolean).join(", ");
+        const tl = S.timelock >= 3600 ? Math.round(S.timelock / 3600) + "h" : Math.round(S.timelock / 60) + " min";
+        const msg = { allow: "Will be paid now.", wait: `Above ${fmt(S.big)}: will wait ${tl} before release.`, block: "Will be blocked: " + (why || "outside the policy") + "." }[k];
+        const cls = { allow: "border-ok/40 bg-ok-tint text-ok-text", wait: "border-volt/40 bg-volt-tint text-volt-text", block: "border-alert/40 bg-alert-tint text-alert-text" }[k];
+        el.className = "-mt-1 flex min-h-[40px] items-center gap-2.5 rounded-xl border px-3 py-2 text-[13px] transition-colors " + cls;
+        el.innerHTML = `<span class="badge badge-${k === "allow" ? "paid" : k === "wait" ? "queued" : "blocked"}">${k}</span><span>${msg}</span>`;
+      } catch (e) { /* ignore */ }
+    }, 220);
+  }
+
+  // ---------------------------------------------------------------- CSV export
+  function exportCsv() {
+    const rows = [["id", "date", "payee", "address", "amount_usd", "status", "memo"]];
+    S.payments.forEach((p) => rows.push([p.id, new Date(p.createdAt * 1000).toISOString(), payeeName(p.to), p.to, p.amount, STATUS[p.status], p.memo || ""]));
+    const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    a.download = `syn-activity-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast("Exported " + S.payments.length + " payments.");
+  }
+
+  // ---------------------------------------------------------------- circuit: verify + simulator
+  function localHash() { return window.ethers ? window.ethers.keccak256(B.guard.netlist) : ""; }
+  async function verify() {
+    const out = $("#verifyOut"), btn = $("#verifyBtn");
+    btn.disabled = true; btn.textContent = "Checking…";
+    out.className = "mt-3 rounded-xl border border-line p-3 text-sm"; out.textContent = "Reading the circuit…";
+    try {
+      const vec = [[{ inList: 1, frozen: 0, elapsed: 0, amount: 100, spent: 0, limit: 50000, big: 20000 }, [1, 0]], [{ inList: 1, frozen: 0, elapsed: 0, amount: 30000, spent: 0, limit: 50000, big: 20000 }, [0, 1]], [{ inList: 0, frozen: 0, elapsed: 0, amount: 65535, spent: 0, limit: 50000, big: 20000 }, [0, 0]]];
+      const okVec = vec.every(([i, w]) => { const o = T.evalNetlist(NL, B.guard.nIn, B.guard.nOut, T.guardInputs(i)).outputs; return o[0] === w[0] && o[1] === w[1]; });
+      let line;
+      if (be.verify) {
+        const v = await be.verify();
+        const same = v.onchain === localHash();
+        line = same ? `<b class="text-ok-text">✓ Identical.</b> The netlist on X Layer matches the open-source circuit byte for byte (${v.info[3]} gates, ${v.info[0]} in / ${v.info[1]} out).` : `<b class="text-alert-text">✗ Different.</b> On-chain fingerprint ${v.onchain.slice(0, 14)}… does not match this build.`;
+        out.className = `mt-3 rounded-xl border p-3 text-sm ${same ? "border-ok/40 bg-ok-tint" : "border-alert/40 bg-alert-tint"}`;
+      } else {
+        line = `<b class="text-ok-text">✓ Circuit OK.</b> ${B.guard.nand} gates, ALLOW / WAIT / BLOCK vectors pass in your browser. Connect a live vault to compare with the bytes on X Layer.`;
+        out.className = "mt-3 rounded-xl border border-ok/40 bg-ok-tint p-3 text-sm";
+      }
+      out.innerHTML = line + (okVec ? "" : '<br><b class="text-alert-text">Test vectors failed.</b>');
+    } catch (e) { out.className = "mt-3 rounded-xl border border-alert/40 bg-alert-tint p-3 text-sm"; out.textContent = "Could not read the circuit: " + (e.shortMessage || e.message); }
+    btn.disabled = false; btn.textContent = "Verify again";
+  }
+  function sim() {
+    const inp = { inList: $("#simIn").checked, frozen: $("#simFr").checked, elapsed: $("#simEl").checked, amount: +$("#simAmt").value, spent: +$("#simSp").value, limit: S ? S.limit : 50000, big: S ? S.big : 20000 };
+    $("#simAmtV").textContent = fmt(inp.amount); $("#simSpV").textContent = fmt(inp.spent);
+    const bits = T.guardInputs(inp);
+    $("#simBits").innerHTML = bits.map((v, i) => `<span class="bit ${i < 3 ? "flag " : ""}${v ? "on" : ""}"></span>`).join("");
+    const o = T.evalNetlist(NL, B.guard.nIn, B.guard.nOut, bits).outputs;
+    const k = o[0] ? "allow" : o[1] ? "wait" : "block";
+    const t = { allow: ["ALLOW", "Paid now.", "border-ok/40 bg-ok-tint", "text-ok-text"], wait: ["WAIT", "Queued behind the timelock.", "border-volt/40 bg-volt-tint", "text-volt-text"], block: ["BLOCK", "Nothing moves.", "border-alert/40 bg-alert-tint", "text-alert-text"] }[k];
+    $("#simOut").className = "flex items-center gap-4 rounded-xl border p-4 transition-colors " + t[2];
+    $("#simOut").innerHTML = lockSvg(k) + `<div><div class="font-display text-xl font-semibold ${t[3]}">${t[0]}</div><div class="text-sm text-muted">${t[1]} Limit ${fmt(inp.limit)} · timelock above ${fmt(inp.big)}</div><div class="label mt-1">out = [ALLOW ${o[0]}, WAIT ${o[1]}]</div></div>`;
+  }
+
   window.SYN_DEMO = D;
   window.SynApp = { go, openHelp, view: () => view };
 
@@ -317,6 +476,14 @@
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") openHelp(false); });
     $("#startTour").onclick = () => { openHelp(false); setTimeout(() => window.SynTour && window.SynTour.start(), 320); };
     window.SYN_FAQ.render($("#helpFaq"));
+    $$("#sheet [data-sclose]").forEach((b) => b.onclick = closeSheet);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
+    $("#addPayeeBtn").onclick = addPayeeForm;
+    $("#exportCsv").onclick = exportCsv;
+    $("#verifyBtn").onclick = verify;
+    ["#amount", "#customTo"].forEach((s) => $(s).addEventListener("input", preview));
+    $("#to").addEventListener("change", preview);
+    ["#simAmt", "#simSp", "#simIn", "#simFr", "#simEl"].forEach((s) => $(s).addEventListener("input", sim));
   }
 
   async function boot() {
@@ -328,6 +495,7 @@
     } else be = demoBackend();
     await refresh();
     drawBits({ inList: true, frozen: false, elapsed: false, amount: 0, spent: S.spent, limit: S.limit, big: S.big });
+    preview(); sim();
     if (params.get("view")) go(params.get("view"));
     window.SYN_READY = true; document.dispatchEvent(new Event("syn:ready"));
   }

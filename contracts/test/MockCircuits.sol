@@ -17,6 +17,8 @@ contract MockCircuits {
         cs[id] = C(nl, nIn, nOut, uint32(nl.length / 7));
     }
 
+    function netlist(uint256 id) external view returns (bytes memory) { return cs[id].nl; }
+
     function circuitInfo(uint256 id) external view returns (uint32, uint32, uint32, uint32) {
         C storage c = cs[id];
         require(c.nOut > 0, "no circuit");

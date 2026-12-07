@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#14170F">
 <link rel="icon" href="favicon.svg">
 <script>(()=>{try{const t=localStorage.getItem("syn-theme");const d=t?t==="dark":!matchMedia("(prefers-color-scheme: light)").matches;document.documentElement.classList.toggle("dark",d)}catch(e){document.documentElement.classList.add("dark")}})()</script>
-<link rel="stylesheet" href="css/tw.css?v=20261207f">
+<link rel="stylesheet" href="css/tw.css?v=20261207g">
 </head>
 <body class="overflow-x-hidden bg-bg text-ink antialiased">
 <div class="flex min-h-dvh">
@@ -55,6 +55,7 @@
           <svg viewBox="0 0 64 64" class="size-8 shrink-0" aria-hidden="true"><rect x="27" y="4" width="10" height="15" fill="currentColor"/><rect x="27" y="45" width="10" height="15" fill="currentColor"/><line x1="12" y1="18.7" x2="52" y2="45.3" stroke="var(--volt)" stroke-width="10"/></svg>
           <p class="text-[15px]"><b>Hackers ask. Syn says no.</b> <span class="text-muted">These rules live in a TapeOut circuit. The vault cannot move money the circuit refuses.</span></p>
         </div>
+        <div id="alerts" class="mb-4 flex flex-col gap-2 empty:hidden"></div>
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3" id="tStats">
           <div class="card p-5"><div class="label">Vault balance</div><div id="balance" class="mt-3 font-display text-4xl font-semibold tracking-[-.045em]">$0</div><div class="mt-2 text-sm text-subtle">Stablecoin on X Layer</div></div>
           <div class="card p-5"><div class="label">Paid today</div><div id="spent" class="mt-3 font-display text-4xl font-semibold tracking-[-.045em]">$0</div><div id="limit" class="mt-2 text-sm text-subtle"></div><div class="mt-3 h-2 overflow-hidden rounded-full bg-surface-2"><div id="spentBar" class="h-full w-0 rounded-full bg-volt transition-[width] duration-700"></div></div></div>
@@ -86,6 +87,7 @@
             <form id="payForm" class="mt-4 flex flex-col gap-4">
               <label class="flex flex-col gap-1.5"><span class="label">To</span><select id="to" class="field"></select><input id="customTo" class="field hidden" placeholder="0x… any address" autocomplete="off"></label>
               <label class="flex flex-col gap-1.5"><span class="label">Amount (USD)</span><input id="amount" class="field font-mono" type="number" min="0" step="0.01" value="4800" inputmode="decimal"></label>
+              <div id="preview" class="-mt-1 flex min-h-[40px] items-center gap-2.5 rounded-xl border border-line bg-bg px-3 py-2 text-[13px] text-subtle transition-colors">Circuit preview…</div>
               <label class="flex flex-col gap-1.5"><span class="label">Memo</span><input id="memo" class="field" value="Salary · November"></label>
               <button id="payBtn" class="btn btn-volt w-full !py-3">Ask the circuit &amp; pay</button>
             </form>
@@ -122,15 +124,21 @@
       <!-- ACTIVITY -->
       <section data-v="activity" class="view hidden">
         <div class="card p-5" id="tActivity">
-          <h3 class="font-display text-lg font-semibold tracking-tight">Activity</h3>
-          <div id="actRows" class="mt-2"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 class="font-display text-lg font-semibold tracking-tight">Activity</h3>
+            <div class="flex flex-wrap items-center gap-2">
+              <div id="actFilter" class="flex rounded-xl border border-line bg-bg p-1 text-[13px]"></div>
+              <button id="exportCsv" class="btn btn-sm"><svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>CSV</button>
+            </div>
+          </div>
+          <div id="actRows" class="mt-3"></div>
         </div>
       </section>
 
       <!-- PAYEES -->
       <section data-v="payees" class="view hidden">
         <div class="card p-5">
-          <h3 class="font-display text-lg font-semibold tracking-tight">Allowlist</h3>
+          <div class="flex items-center justify-between gap-3"><h3 class="font-display text-lg font-semibold tracking-tight">Allowlist</h3><button id="addPayeeBtn" class="btn btn-volt btn-sm"><span class="size-4" data-icon="plus"></span>Add person</button></div>
           <p class="mt-1 text-[15px] text-muted">Only these addresses can ever receive money. Changing the list needs the owner key (a multisig), not the operator key that sends payroll.</p>
           <div id="payeeRows" class="mt-3"></div>
         </div>
@@ -149,7 +157,10 @@
               <div class="flex justify-between py-2.5"><dt class="text-subtle">Processor</dt><dd id="cProc" class="font-mono"></dd></div>
               <div class="flex justify-between py-2.5"><dt class="text-subtle">Circuit id</dt><dd id="cId" class="font-mono"></dd></div>
               <div class="flex justify-between gap-4 py-2.5"><dt class="shrink-0 text-subtle">Evaluated</dt><dd id="cWhere" class="min-w-0 text-right"></dd></div>
+              <div class="flex justify-between gap-4 py-2.5"><dt class="shrink-0 text-subtle">Fingerprint</dt><dd id="cHash" class="min-w-0 truncate font-mono"></dd></div>
             </dl>
+            <button id="verifyBtn" class="btn btn-volt mt-4 w-full">Verify now</button>
+            <div id="verifyOut" class="mt-3 hidden rounded-xl border p-3 text-sm"></div>
           </div>
           <div class="card p-5">
             <h3 class="font-display text-lg font-semibold tracking-tight">What the gates compute</h3>
@@ -162,6 +173,24 @@ ok    = on_allowlist AND NOT frozen AND NOT over
 <span class="text-alert-text">BLOCK</span> = neither</pre>
             <p class="mt-3 text-[13px] text-subtle">16-bit adder + two comparators + control, 395 NAND. Values are whole dollars; payments round up, so the circuit never under-counts. <a class="underline underline-offset-4 hover:text-ink" href="docs.html#circuit">Read the spec</a>.</p>
           </div>
+          <div class="card p-5 lg:col-span-2">
+            <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="font-display text-lg font-semibold tracking-tight">Try the circuit</h3><span class="label">Move anything. The gates answer instantly.</span></div>
+            <div class="mt-4 grid grid-cols-1 gap-5 lg:grid-cols-[1fr_1fr]">
+              <div class="flex flex-col gap-4">
+                <label class="flex flex-col gap-1.5"><span class="flex justify-between"><span class="label">Amount</span><b id="simAmtV" class="font-mono text-sm"></b></span><input id="simAmt" type="range" min="0" max="65535" step="100" value="4800" class="accent-[var(--volt)]"></label>
+                <label class="flex flex-col gap-1.5"><span class="flex justify-between"><span class="label">Paid today</span><b id="simSpV" class="font-mono text-sm"></b></span><input id="simSp" type="range" min="0" max="65535" step="100" value="21500" class="accent-[var(--volt)]"></label>
+                <div class="grid grid-cols-3 gap-2">
+                  <label class="flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-line px-3 py-2 text-sm"><span>Allowlisted</span><input id="simIn" type="checkbox" checked class="accent-[var(--volt)]"></label>
+                  <label class="flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-line px-3 py-2 text-sm"><span>Frozen</span><input id="simFr" type="checkbox" class="accent-[var(--volt)]"></label>
+                  <label class="flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-line px-3 py-2 text-sm"><span>Waited</span><input id="simEl" type="checkbox" class="accent-[var(--volt)]"></label>
+                </div>
+              </div>
+              <div class="flex flex-col gap-3">
+                <div class="rounded-xl border border-line bg-bg p-3"><div class="label mb-2">67 input bits</div><div id="simBits" class="flex flex-wrap gap-[3px]"></div></div>
+                <div id="simOut" class="flex items-center gap-4 rounded-xl border p-4 transition-colors"></div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
     </main>
@@ -170,6 +199,17 @@ ok    = on_allowlist AND NOT frozen AND NOT over
 
 <!-- BOTTOM NAV (mobile) -->
 <nav id="bottomNav" class="fixed inset-x-3 bottom-3 z-40 flex justify-between rounded-2xl border border-line bg-glass px-2 py-1.5 shadow-[0_10px_40px_-10px_rgba(0,0,0,.45)] backdrop-blur-xl lg:hidden" style="margin-bottom:env(safe-area-inset-bottom)"></nav>
+
+<!-- SHEET (details / forms) -->
+<div id="sheet" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true">
+  <div data-sclose class="absolute inset-0 bg-black/55 opacity-0 backdrop-blur-sm transition-opacity duration-300"></div>
+  <div class="absolute inset-x-3 flex justify-center sm:inset-0 sm:items-center sm:p-6" style="bottom:calc(12px + env(safe-area-inset-bottom))">
+    <div id="sheetBox" class="relative max-h-[calc(100dvh-24px)] w-full translate-y-6 overflow-y-auto rounded-[24px] border border-line bg-surface opacity-0 shadow-[0_40px_100px_-20px_rgba(0,0,0,.6)] transition-all duration-300 sm:max-w-[460px]">
+      <div class="flex items-center justify-between border-b border-line px-5 py-4"><div id="sheetTitle" class="font-display text-lg font-semibold"></div><button class="icon-btn !size-9" data-sclose aria-label="Close"><span class="size-4" data-icon="x"></span></button></div>
+      <div id="sheetBody" class="p-5"></div>
+    </div>
+  </div>
+</div>
 
 <!-- HELP DRAWER -->
 <div id="help" class="fixed inset-0 z-50 hidden">
@@ -218,14 +258,14 @@ ok    = on_allowlist AND NOT frozen AND NOT over
 
 <div id="toast" class="pointer-events-none fixed bottom-24 right-4 z-50 max-w-sm translate-y-4 rounded-xl border border-line bg-surface-2 px-4 py-3 text-[15px] opacity-0 shadow-xl transition-all duration-300 lg:bottom-6 lg:right-6"></div>
 
-<script src="vendor/ethers.umd.min.js?v=20261207f"></script>
-<script src="js/config.js?v=20261207f"></script>
-<script src="js/build.js?v=20261207f"></script>
-<script src="js/brand.js?v=20261207f"></script>
-<script src="js/tap02.js?v=20261207f"></script>
-<script src="js/ui.js?v=20261207f"></script>
-<script src="js/faq.js?v=20261207f"></script>
-<script src="js/app.js?v=20261207f"></script>
-<script src="js/tour.js?v=20261207f"></script>
+<script src="vendor/ethers.umd.min.js?v=20261207g"></script>
+<script src="js/config.js?v=20261207g"></script>
+<script src="js/build.js?v=20261207g"></script>
+<script src="js/brand.js?v=20261207g"></script>
+<script src="js/tap02.js?v=20261207g"></script>
+<script src="js/ui.js?v=20261207g"></script>
+<script src="js/faq.js?v=20261207g"></script>
+<script src="js/app.js?v=20261207g"></script>
+<script src="js/tour.js?v=20261207g"></script>
 </body>
 </html>
