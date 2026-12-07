@@ -2,19 +2,22 @@
   "name": "syn-xlayer",
   "version": "1.0.0",
   "private": true,
-  "description": "Syn — the vault that says no. Spend policy enforced by a TapeOut NAND circuit on X Layer.",
+  "description": "Syn \u2014 the vault that says no. Spend policy enforced by a TapeOut NAND circuit on X Layer.",
   "license": "MIT",
   "scripts": {
     "circuit": "python3 circuit/build_guard.py",
     "test": "hardhat test",
-    "build": "hardhat compile && node scripts/export-artifacts.js"
+    "build": "hardhat compile && node scripts/export-artifacts.js && npm run css",
+    "css": "tailwindcss -i src/tailwind.css -o docs/css/tw.css --minify"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-chai-matchers": "^2.1.2",
     "@nomicfoundation/hardhat-ethers": "^3.1.4",
+    "@tailwindcss/cli": "^4.3.5",
     "chai": "^4.5.0",
     "ethers": "^6.17.0",
     "hardhat": "^2.30.0",
-    "solc": "^0.8.26"
+    "solc": "^0.8.26",
+    "tailwindcss": "^4.3.5"
   }
 }

@@ -28,9 +28,9 @@ One stolen hot key can end a company. Syn makes theft by the hot key structurall
 **Circuit ID:** `<id>`  (Syn Guard: 67 in / 2 out / 395 NAND / 2,765 bytes)
 **SynVault:** `<vault address>` · **sUSD demo token:** `<token address>`
 
-**Access link:** `https://synvaultt.github.io/syn-xlayer/` (vault UI) · `…/setup.html` (deploy your own)
+**Access link:** `https://synvaultt.github.io/syn-xlayer/` (site) · `…/app.html` (vault app) · `…/docs.html` (docs) · `…/setup.html` (deploy your own)
 **Repository:** `https://github.com/synvaultt/syn-xlayer`
 **Demo video:** `<link>` (2:06)
 
 **New development during the event**
-Everything on X Layer was built for this event: the Syn Guard circuit and its generator, our TapeOut processor and tape-out, the SynVault contract and tests, the in-browser TAP-02 evaluator, the vault app and the 7-step deploy wizard. Only the Syn brand (name and logo) existed before.
+Everything on X Layer was built for this event: the Syn Guard circuit and its generator, our TapeOut processor and tape-out, the SynVault contract and tests, the in-browser TAP-02 evaluator, the landing page, the vault app (guided tour, light/dark, mobile), the docs and the 7-step deploy wizard. Only the Syn brand (name and logo) existed before.

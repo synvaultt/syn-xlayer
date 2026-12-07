@@ -10,7 +10,9 @@ Built for **X Layer TapeOut Accelerate (Build X Hackathon)**.
 
 | | |
 |---|---|
-| App (GitHub Pages) | `https://synvaultt.github.io/syn-xlayer/` |
+| Site | `https://synvaultt.github.io/syn-xlayer/` |
+| App | `https://synvaultt.github.io/syn-xlayer/app.html` |
+| Docs | `https://synvaultt.github.io/syn-xlayer/docs.html` |
 | Deploy your own vault | `https://synvaultt.github.io/syn-xlayer/setup.html` |
 | Network | X Layer mainnet (chain id 196) |
 | TapeOut processor | `<processor address>` · **Syn Guard** circuit id `<id>` |
@@ -72,8 +74,10 @@ contracts/
   ISynCircuits.sol      the TAP-02 processor interface (eval, circuitInfo)
   test/                 MockCircuits: a Solidity TAP-02 evaluator that runs the real netlist bytes
 test/vault.test.js      10 tests: payroll, stolen key, daily limit, timelock, freeze, roles, day roll-over
-docs/                   the app (GitHub Pages): index.html (vault UI), setup.html (deploy wizard)
+docs/                   the site (GitHub Pages, Tailwind): index.html (landing), app.html (vault UI,
+                        guided tour, light/dark), docs.html (documentation), setup.html (deploy wizard)
   js/tap02.js           in-browser TAP-02 evaluator for the demo mode
+src/tailwind.css        design tokens (Oliva Volt, light + dark) → npm run css
 scripts/                artifact export, evaluator cross-check, local end-to-end helpers
 ```
 
@@ -84,7 +88,7 @@ npm install
 python3 circuit/build_guard.py      # rebuild + verify the circuit
 npx hardhat test                    # 10 passing
 node scripts/check-js-evaluator.js  # browser evaluator == policy
-npm run build                       # compile + export docs/js/build.js
+npm run build                       # compile + export docs/js/build.js + Tailwind CSS
 python3 -m http.server -d docs 8000 # open http://localhost:8000
 ```
 

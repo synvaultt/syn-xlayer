@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Syn · Documentation</title>
+<meta name="theme-color" content="#14170F">
+<link rel="icon" href="favicon.svg">
+<script>(()=>{try{const t=localStorage.getItem("syn-theme");const d=t?t==="dark":!matchMedia("(prefers-color-scheme: light)").matches;document.documentElement.classList.toggle("dark",d)}catch(e){document.documentElement.classList.add("dark")}})()</script>
+<link rel="stylesheet" href="css/tw.css">
+</head>
+<body class="overflow-x-hidden bg-bg text-ink antialiased">
+<header class="sticky top-0 z-40 border-b border-line/70 bg-glass backdrop-blur-xl">
+  <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3">
+    <div class="flex items-center gap-4"><a href="./" aria-label="Syn home"><span data-lockup="24"></span></a><span class="hidden rounded-full border border-line px-2.5 py-1 font-mono text-[11px] uppercase tracking-[.1em] text-subtle sm:inline">Docs</span></div>
+    <div class="flex items-center gap-2">
+      <button id="tocBtn" class="icon-btn lg:hidden" aria-label="Contents"><span class="size-5" data-icon="menu"></span></button>
+      <button class="icon-btn" data-theme-toggle></button>
+      <a href="app.html" class="btn btn-volt btn-sm">Open app <span class="size-4" data-icon="arrow"></span></a>
+    </div>
+  </div>
+</header>
+
+<div class="mx-auto flex max-w-6xl gap-10 px-5">
+  <aside id="toc" class="fixed inset-x-0 top-[57px] z-30 hidden max-h-[70vh] overflow-auto border-b border-line bg-bg p-5 lg:sticky lg:top-[80px] lg:block lg:h-[calc(100dvh-100px)] lg:max-h-none lg:w-56 lg:shrink-0 lg:border-0 lg:bg-transparent lg:p-0 lg:pt-8">
+    <nav class="flex flex-col gap-0.5 text-[15px]" id="tocNav">
+      <div class="label mb-2">Start</div>
+      <a href="#overview">Overview</a><a href="#quickstart">Quick start</a>
+      <div class="label mb-2 mt-5">Concepts</div>
+      <a href="#roles">Roles</a><a href="#policy">The policy</a><a href="#verdicts">Verdicts</a>
+      <div class="label mb-2 mt-5">Reference</div>
+      <a href="#circuit">Syn Guard circuit</a><a href="#contracts">SynVault contract</a><a href="#deploy">Deploy on X Layer</a>
+      <div class="label mb-2 mt-5">More</div>
+      <a href="#security">Security model</a><a href="#faq">FAQ</a>
+    </nav>
+  </aside>
+
+  <main class="prose-syn min-w-0 flex-1 pb-24 pt-8">
+    <div class="animate-rise">
+      <span class="label">Documentation</span>
+      <h1 class="mt-3 font-display text-5xl font-semibold tracking-[-.05em]">Syn, the vault that says no.</h1>
+      <p class="mt-4 text-lg">Everything you need to use Syn, verify it, and deploy your own vault on X Layer.</p>
+    </div>
+
+    <h2 id="overview">Overview</h2>
+    <p>Syn is a treasury for teams paid in stablecoins. Funds sit in a <strong>SynVault</strong> contract on X Layer. The spend policy is not code inside the vault: it is <strong>Syn Guard</strong>, a 395-gate NAND circuit taped out on <a href="https://github.com/TapeOutProtocol/TAPs">TapeOut</a>. Before any transfer, the vault packs the payment into 67 bits and calls the circuit's <code>eval()</code>. Money only moves on <strong>ALLOW</strong>.</p>
+    <pre><code>operator ──pay(to, amount)──▶ SynVault ──eval(id, 67 bits)──▶ TapeOut processor (X Layer)
+                                 ▲                                 │  Syn Guard · 395 NAND
+                                 └──────── ALLOW / WAIT / BLOCK ◀──┘</code></pre>
+
+    <h2 id="quickstart">Quick start</h2>
+    <h3>Try the demo (no wallet)</h3>
+    <ol>
+      <li>Open the <a href="app.html">app</a>. It starts in <strong>demo mode</strong>: a local vault whose every decision runs the real Syn Guard netlist in your browser.</li>
+      <li>Follow the tour (replay it with the <strong>?</strong> button).</li>
+      <li>Go to <strong>Pay</strong> and run the scenarios: payroll, a $26k supplier, over the daily limit, and a stolen key draining $250k.</li>
+    </ol>
+    <h3>Open a live vault</h3>
+    <p>Add <code>?vault=0x…</code> to the app URL, or set <code>vault</code> in <code>docs/js/config.js</code>. In live mode every verdict comes from the TapeOut processor on X Layer, and payments are real transactions signed in your wallet.</p>
+
+    <h2 id="roles">Roles</h2>
+    <table><thead><tr><th>Role</th><th>Who</th><th>Can</th><th>Cannot</th></tr></thead><tbody>
+      <tr><td><strong>Owner</strong></td><td>The company. Use a multisig.</td><td>Set allowlist, limits, timelock; freeze; cancel queued payments; add operators.</td><td>Bypass the circuit.</td></tr>
+      <tr><td><strong>Operator</strong></td><td>Finance hot key, payroll tool, an AI agent.</td><td>Request payments; release queued ones after the timelock.</td><td>Change any rule, add payees, unfreeze.</td></tr>
+      <tr><td><strong>Syn Guard</strong></td><td>The circuit on TapeOut.</td><td>Answer ALLOW / WAIT / BLOCK.</td><td>Be changed: a taped-out netlist has no setter.</td></tr>
+    </tbody></table>
+
+    <h2 id="policy">The policy</h2>
+    <ul>
+      <li><strong>Allowlist</strong>: only these addresses can ever receive money.</li>
+      <li><strong>Daily limit</strong>: the most the vault can pay per UTC day, counting the payment being asked.</li>
+      <li><strong>Timelock</strong>: payments above the threshold wait before release. The owner can cancel in the meantime.</li>
+      <li><strong>Freeze</strong>: one owner switch that makes every payment BLOCK, queued ones included.</li>
+    </ul>
+    <p>Values are whole dollars (policy units of one token). Payments are rounded <strong>up</strong> to the next unit, so the circuit never under-counts.</p>
+
+    <h2 id="verdicts">Verdicts</h2>
+    <table><thead><tr><th>Verdict</th><th>Bits</th><th>What the vault does</th></tr></thead><tbody>
+      <tr><td><span class="badge badge-paid">Allow</span></td><td><code>ALLOW=1</code></td><td>Transfers now, adds to today's spend, emits <code>Paid</code>.</td></tr>
+      <tr><td><span class="badge badge-queued">Wait</span></td><td><code>WAIT=1</code></td><td>Queues the payment with an ETA, emits <code>Queued</code>. At <code>release()</code> the circuit is asked again with <code>elapsed=1</code>.</td></tr>
+      <tr><td><span class="badge badge-blocked">Block</span></td><td>both 0</td><td>Moves nothing. Records the attempt and emits <code>Blocked</code> with the caller and reason bits. It does not revert.</td></tr>
+    </tbody></table>
+
+    <h2 id="circuit">Syn Guard circuit</h2>
+    <p>A combinational TAP-02 netlist: 395 NAND records, 2,765 bytes, no LATCH, no REF. Generated and checked by <code>circuit/build_guard.py</code> against TapeOut's TAP-02 reference implementation on more than 100k vectors.</p>
+    <h3>Inputs (67 bits, LSB first)</h3>
+    <table><thead><tr><th>Bits</th><th>Name</th><th>Meaning</th></tr></thead><tbody>
+      <tr><td><code>0</code></td><td>in_list</td><td>destination is allowlisted</td></tr>
+      <tr><td><code>1</code></td><td>frozen</td><td>vault frozen by the owner</td></tr>
+      <tr><td><code>2</code></td><td>elapsed</td><td>queued payment has waited out the timelock</td></tr>
+      <tr><td><code>3–18</code></td><td>amount[16]</td><td>payment, policy units</td></tr>
+      <tr><td><code>19–34</code></td><td>spent[16]</td><td>already paid today</td></tr>
+      <tr><td><code>35–50</code></td><td>limit[16]</td><td>daily limit</td></tr>
+      <tr><td><code>51–66</code></td><td>big[16]</td><td>timelock threshold</td></tr>
+    </tbody></table>
+    <h3>Logic</h3>
+<pre><code>over  = amount + spent &gt; limit          // 16-bit adder + 17-bit comparator
+large = amount &gt; big                    // 16-bit comparator
+ok    = in_list AND NOT frozen AND NOT over
+ALLOW = ok AND (NOT large OR elapsed)   // output 0
+WAIT  = ok AND large AND NOT elapsed    // output 1</code></pre>
+    <h3>Verify it yourself</h3>
+    <p>On the processor contract: <code>circuitInfo(id)</code> must return <code>(67, 2, 0, 395)</code>, and <code>netlist(id)</code> must equal <code>circuit/syn_guard.hex</code>. Then call <code>eval(id, inputs)</code> with any packed input and compare with the logic above.</p>
+
+    <h2 id="contracts">SynVault contract</h2>
+    <h3>Write</h3>
+    <table><thead><tr><th>Function</th><th>Who</th><th>Notes</th></tr></thead><tbody>
+      <tr><td><code>pay(to, amount, memo)</code></td><td>operator</td><td>Asks the circuit; pays, queues or records a block. Returns <code>(id, status)</code>.</td></tr>
+      <tr><td><code>release(id)</code></td><td>operator</td><td>After the ETA; re-asks the circuit with <code>elapsed=1</code>.</td></tr>
+      <tr><td><code>cancel(id)</code></td><td>owner</td><td>Cancels a queued payment.</td></tr>
+      <tr><td><code>setPayee / setPayees</code></td><td>owner</td><td>Allowlist with labels.</td></tr>
+      <tr><td><code>setPolicy(limit, big, timelock)</code></td><td>owner</td><td>Policy values in units; timelock in seconds.</td></tr>
+      <tr><td><code>setFrozen(bool)</code>, <code>setOperator</code>, <code>setOwner</code></td><td>owner</td><td></td></tr>
+    </tbody></table>
+    <h3>Read</h3>
+    <p><code>ask(to, amount, elapsed)</code> returns the circuit's <code>(allow, wait)</code> without sending anything. Also <code>packInputs</code>, <code>reasons</code>, <code>balance</code>, <code>spentNow</code>, <code>getPayments</code>, <code>payees</code>, <code>circuits</code> and <code>guardId</code>.</p>
+    <h3>Events</h3>
+    <p><code>Paid</code>, <code>Queued</code>, <code>Blocked(id, to, amount, by, reasons, memo)</code>, <code>Cancelled</code>, <code>PolicyChanged</code>, <code>PayeeChanged</code>, <code>OperatorChanged</code>, <code>FrozenChanged</code>, <code>OwnerChanged</code>.</p>
+    <p>The constructor refuses any circuit that is not 67 inputs, 2 outputs and stateless.</p>
+
+    <h2 id="deploy">Deploy on X Layer</h2>
+    <p>Open <a href="setup.html">Deploy</a>, connect OKX Wallet or MetaMask on X Layer (chain 196) with a little OKB for gas, then sign seven steps. Each step is simulated first and checked after it lands:</p>
+    <ol>
+      <li><code>factory.createCPU(…, price 0)</code>: your TapeOut processor (factory <code>0x1f09…0761</code>).</li>
+      <li><code>transistors.mint(0, 395)</code>: one NAND per gate.</li>
+      <li><code>circuits.tapeout(netlist, 67, 2)</code>: then ALLOW/BLOCK vectors are checked through <code>eval()</code>.</li>
+      <li>Deploy <code>SynDemoUSD</code>, or paste an existing stablecoin.</li>
+      <li>Deploy <code>SynVault</code>.</li>
+      <li>Fund it from the sUSD faucet.</li>
+      <li><code>setPayees</code>: the allowlist.</li>
+    </ol>
+    <p>From source: <code>npm install</code>, <code>npx hardhat test</code> (10 passing), <code>npm run build</code>. The site is static, served from <code>docs/</code>.</p>
+
+    <h2 id="security">Security model</h2>
+    <ul>
+      <li><strong>What Syn stops:</strong> a compromised operator key paying a new address, overspending the day, or moving large sums without a delay.</li>
+      <li><strong>What it relies on:</strong> the owner key. Make it a multisig. Rule changes through their own timelock are on the roadmap.</li>
+      <li><strong>Processor upgrades:</strong> TapeOut processors are beacon proxies, and the factory is not sealed yet (TAP-02). Re-verify <code>netlist(id)</code> if this matters to you.</li>
+      <li><strong>Limits:</strong> 16-bit fields (up to $65,535 each). A payment of $250,000 saturates to 65,535 units, so it still exceeds any limit.</li>
+      <li><strong>Status:</strong> hackathon build, unaudited. Use the demo stablecoin.</li>
+    </ul>
+
+    <h2 id="faq">FAQ</h2>
+    <div id="faqList" class="not-prose mt-4 divide-y divide-line rounded-2xl border border-line bg-surface"></div>
+  </main>
+</div>
+
+<script src="js/brand.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/faq.js"></script>
+<script>
+  SYN_FAQ.render(document.querySelector("#faqList"));
+  const links = [...document.querySelectorAll("#tocNav a")];
+  links.forEach((a) => a.className = "rounded-lg px-2.5 py-1.5 text-muted transition hover:bg-surface-2 hover:text-ink");
+  const toc = document.querySelector("#toc");
+  document.querySelector("#tocBtn").onclick = () => toc.classList.toggle("hidden");
+  links.forEach((a) => a.addEventListener("click", () => { if (innerWidth < 1024) toc.classList.add("hidden"); }));
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    links.forEach((a) => { const on = a.getAttribute("href") === "#" + e.target.id; a.classList.toggle("!text-ink", on); a.classList.toggle("bg-surface-2", on); });
+  }), { rootMargin: "-20% 0px -70% 0px" });
+  document.querySelectorAll("main h2[id]").forEach((h) => io.observe(h));
+</script>
+</body>
+</html>

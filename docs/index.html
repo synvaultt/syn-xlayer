@@ -2,163 +2,275 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Syn — the vault that says no</title>
-<meta name="description" content="A company treasury on X Layer whose spend policy is a TapeOut NAND circuit. A stolen key gets BLOCK.">
+<meta name="description" content="Stablecoin treasury for global teams. Every payment passes a 395-gate NAND circuit taped out on X Layer. A stolen key gets BLOCK.">
+<meta property="og:title" content="Syn — the vault that says no">
+<meta property="og:description" content="Hackers ask. Syn says no. A treasury whose spend policy is a circuit on X Layer.">
+<meta name="theme-color" content="#14170F">
 <link rel="icon" href="favicon.svg">
-<link rel="stylesheet" href="css/syn.css">
+<script>(()=>{try{const t=localStorage.getItem("syn-theme");const d=t?t==="dark":!matchMedia("(prefers-color-scheme: light)").matches;document.documentElement.classList.toggle("dark",d)}catch(e){document.documentElement.classList.add("dark")}})()</script>
+<link rel="stylesheet" href="css/tw.css">
 </head>
-<body>
-<div class="shell">
-  <aside class="side">
-    <div class="logo" id="logo"></div>
-    <nav class="nav">
-      <button data-v="overview" class="on"><span class="dot"></span>Overview</button>
-      <button data-v="pay"><span class="dot"></span>Pay</button>
-      <button data-v="activity"><span class="dot"></span>Activity</button>
-      <button data-v="payees"><span class="dot"></span>Allowlist</button>
-      <button data-v="circuit"><span class="dot"></span>Circuit</button>
+<body class="overflow-x-hidden bg-bg text-ink antialiased">
+
+<!-- NAV -->
+<header class="fixed inset-x-0 top-0 z-50">
+  <div class="mx-auto mt-3 flex max-w-6xl items-center justify-between gap-3 rounded-2xl border border-line/70 bg-glass px-3 py-2 shadow-[0_10px_40px_-20px_rgba(0,0,0,.4)] backdrop-blur-xl sm:mx-4 md:mx-auto" style="margin-inline:max(12px,calc((100vw - 72rem)/2))">
+    <a href="./" class="flex items-center pl-2" aria-label="Syn home"><span data-lockup="26"></span></a>
+    <nav class="hidden items-center gap-1 text-[15px] text-muted md:flex">
+      <a class="rounded-lg px-3 py-1.5 hover:bg-surface-2 hover:text-ink" href="#demo">Try it</a>
+      <a class="rounded-lg px-3 py-1.5 hover:bg-surface-2 hover:text-ink" href="#how">How it works</a>
+      <a class="rounded-lg px-3 py-1.5 hover:bg-surface-2 hover:text-ink" href="#faq">FAQ</a>
+      <a class="rounded-lg px-3 py-1.5 hover:bg-surface-2 hover:text-ink" href="docs.html">Docs</a>
     </nav>
-    <div class="foot">
-      <span class="chip" id="modeChip"><i></i><span>Demo</span></span>
-      <a class="label" href="setup.html" style="text-decoration:none">Deploy your vault →</a>
+    <div class="flex items-center gap-2">
+      <button class="icon-btn" data-theme-toggle></button>
+      <a href="app.html" class="btn btn-volt btn-sm sm:!px-4 sm:!py-2.5 sm:!text-[15px]">Open app <span class="size-4" data-icon="arrow"></span></a>
     </div>
-  </aside>
+  </div>
+</header>
 
-  <main>
-    <div class="top">
-      <div>
-        <h1 id="vaultName">Treasury</h1>
-        <div class="sub">Every payment is checked by a NAND circuit taped out on X Layer.</div>
+<main>
+<!-- HERO -->
+<section class="relative overflow-hidden pt-28 pb-16 sm:pt-36 sm:pb-24">
+  <div id="heroWall" class="pointer-events-none absolute inset-y-0 right-0 hidden w-full opacity-90 md:block md:w-[62%]" style="-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.25) 30%,#000 80%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.25) 30%,#000 80%)"></div>
+  <div class="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-bg"></div>
+  <div class="relative mx-auto grid max-w-6xl items-center gap-12 px-5 md:grid-cols-[1.05fr_.95fr]">
+    <div class="min-w-0">
+      <div class="animate-rise inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 px-3 py-1.5 text-[13px] text-muted backdrop-blur" style="animation-delay:.05s">
+        <span class="size-2 rounded-full bg-volt animate-pulse-soft"></span> Live on X Layer · policy taped out on TapeOut
       </div>
-      <div style="display:flex;gap:10px;align-items:center">
-        <div id="demoTools" style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn sm" data-demo="payroll">Run payroll</button>
-          <button class="btn sm danger" data-demo="attack">Simulate stolen key</button>
-        </div>
-        <button class="btn volt hidden" id="connect">Connect wallet</button>
+      <h1 class="animate-rise mt-6 font-display text-[clamp(48px,8vw,92px)] font-semibold leading-[.92] tracking-[-.055em]" style="animation-delay:.12s">Hackers ask.<br><span class="text-volt-text">Syn says no.</span></h1>
+      <p class="animate-rise mt-6 max-w-xl text-lg leading-relaxed text-muted sm:text-xl" style="animation-delay:.22s">The treasury for teams paid in stablecoins. Every payment passes a <b class="font-semibold text-ink">395-gate circuit on X Layer</b>. Payroll goes out. A stolen key gets nothing.</p>
+      <div class="animate-rise mt-8 flex flex-wrap gap-3" style="animation-delay:.32s">
+        <a href="app.html" class="btn btn-volt !px-5 !py-3 !text-base">Open the app <span class="size-4" data-icon="arrow"></span></a>
+        <a href="#demo" class="btn !px-5 !py-3 !text-base">Try to drain it</a>
+      </div>
+      <div class="animate-rise mt-8 flex flex-wrap gap-x-6 gap-y-2 font-mono text-[12px] uppercase tracking-[.12em] text-subtle" style="animation-delay:.42s">
+        <span>Allowlist</span><span>Daily limit</span><span>Timelock</span><span>Freeze</span>
       </div>
     </div>
 
-    <!-- OVERVIEW -->
-    <section data-v="overview">
-      <div class="hero-note"><span id="noteSym"></span><div><b>Hackers ask. Syn says no.</b> <span class="muted">The rules below live in a TapeOut circuit, not in a server. The vault cannot move money the circuit refuses.</span></div></div>
-      <div class="grid g3">
-        <div class="card"><div class="label">Vault balance</div><div class="big" id="balance" style="margin-top:12px">$0</div><div class="subtle" style="margin-top:8px">Stablecoin on X Layer</div></div>
-        <div class="card"><div class="label">Paid today</div><div class="big" id="spent" style="margin-top:12px">$0</div><div class="subtle" id="limit" style="margin-top:8px"></div><div class="bar"><b id="spentBar" style="width:0"></b></div></div>
-        <div class="card"><div class="label">Attempts blocked</div><div class="big" id="blockedN" style="margin-top:12px">0</div><div class="subtle" id="blockedSum" style="margin-top:8px"></div></div>
-      </div>
-      <div class="grid g2" style="margin-top:16px">
-        <div class="card">
-          <div class="row" style="margin-bottom:10px"><h3 style="margin:0">Recent activity</h3><button class="btn sm" onclick="document.querySelector('[data-v=activity]').click()">All</button></div>
-          <table><tbody id="recentRows"></tbody></table>
+    <!-- live verdict card -->
+    <div class="animate-pop relative min-w-0" style="animation-delay:.3s">
+      <div class="card relative overflow-hidden p-5 shadow-[0_40px_80px_-40px_rgba(0,0,0,.5)] sm:p-6">
+        <div class="flex items-center justify-between">
+          <span class="label">Syn Guard · live evaluation</span>
+          <span class="badge badge-paid" id="heroMode">395 NAND</span>
         </div>
-        <div class="card">
-          <h3>Spend policy</h3>
-          <div class="kv">
-            <div class="row"><span class="muted">Allowlist</span><span class="mono" id="pAllow"></span></div>
-            <div class="row"><span class="muted">Daily limit</span><span class="mono" id="pLimit"></span></div>
-            <div class="row"><span class="muted">Timelock</span><span class="mono" id="pBig"></span></div>
-            <div class="row"><span class="muted">Status</span><span id="pFrozen"></span></div>
+        <div class="mt-4 flex items-center gap-3">
+          <div id="heroAvatar" class="grid size-11 shrink-0 place-items-center rounded-full bg-surface-2 font-display text-sm font-semibold text-muted">AR</div>
+          <div class="min-w-0 flex-1">
+            <div id="heroWho" class="truncate font-medium">Ana Ribeiro · Lisbon</div>
+            <div id="heroMemo" class="truncate text-sm text-subtle">Salary · November</div>
           </div>
-          <button class="btn danger" id="freezeBtn" style="margin-top:14px;width:100%">Freeze vault</button>
+          <div id="heroAmt" class="font-mono text-lg">$4,800</div>
+        </div>
+        <div class="mt-5 rounded-xl border border-line bg-bg p-3">
+          <div class="label mb-2">67 input bits → circuit</div>
+          <div id="heroBits" class="flex flex-wrap gap-[3px]"></div>
+          <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-surface-2"><div id="heroGates" class="h-full w-0 rounded-full bg-gradient-to-r from-subtle to-volt"></div></div>
+        </div>
+        <div id="heroVerdict" class="mt-4 flex min-h-[76px] items-center gap-4 rounded-xl border border-line p-4 transition-all duration-300"></div>
+        <div class="mt-4 flex flex-wrap gap-2" id="heroChips">
+          <button class="btn btn-sm" data-s="0">Payroll</button>
+          <button class="btn btn-sm" data-s="1">$26k supplier</button>
+          <button class="btn btn-sm btn-danger" data-s="2">Stolen key</button>
         </div>
       </div>
-    </section>
+    </div>
+  </div>
+</section>
 
-    <!-- PAY -->
-    <section data-v="pay" class="hidden">
-      <div class="grid g2">
-        <div class="card">
-          <h3>New payment</h3>
-          <form id="payForm">
-            <div class="field"><label class="label" for="to">To</label><select id="to"></select><input id="customTo" class="hidden" placeholder="0x… any address" autocomplete="off"></div>
-            <div class="field"><label class="label" for="amount">Amount (USD)</label><input id="amount" type="number" min="0" step="0.01" value="4800"></div>
-            <div class="field"><label class="label" for="memo">Memo</label><input id="memo" value="Salary · November"></div>
-            <button class="btn volt" id="payBtn" style="width:100%">Ask the circuit &amp; pay</button>
-          </form>
-          <div class="quick" style="margin-top:16px">
-            <button class="btn sm" data-demo="payroll">Run payroll</button>
-            <button class="btn sm" data-demo="big">$26k supplier</button>
-            <button class="btn sm" data-demo="overLimit">Over daily limit</button>
-            <button class="btn sm danger" data-demo="attack">Stolen key: drain $250k</button>
-            <button class="btn sm" data-demo="skip">Skip 24h</button>
-          </div>
-        </div>
-        <div class="card">
-          <h3>Syn Guard circuit</h3>
-          <div class="circuit">
-            <div class="label">67 input bits</div>
-            <div class="bits" id="bits"></div>
-            <div class="groups">
-              <div><span class="label">allowlist</span><b id="gIn">—</b></div>
-              <div><span class="label">frozen</span><b id="gFr">—</b></div>
-              <div><span class="label">amount</span><b id="gAmt">—</b></div>
-              <div><span class="label">paid today</span><b id="gSp">—</b></div>
-              <div><span class="label">limit</span><b id="gLim">—</b></div>
-              <div><span class="label">timelock above</span><b id="gBig">—</b></div>
-            </div>
-            <div class="gates" id="gates"><b></b></div>
-            <div class="subtle" id="gateTxt" style="font-size:13px">Waiting for a payment.</div>
-          </div>
-          <div class="verdict" id="verdict"></div>
-        </div>
+<!-- MARQUEE -->
+<section class="border-y border-line bg-surface/50 py-4 overflow-hidden" aria-hidden="true">
+  <div class="flex w-max animate-marquee gap-10 font-mono text-[13px] uppercase tracking-[.14em] text-subtle">
+    <span>395 NAND gates</span><span>·</span><span>67 inputs · 2 outputs</span><span>·</span><span>eval() on every payment</span><span>·</span><span>0 cents moved by a stolen key</span><span>·</span><span>Open source · MIT</span><span>·</span><span>X Layer · TapeOut</span><span>·</span>
+    <span>395 NAND gates</span><span>·</span><span>67 inputs · 2 outputs</span><span>·</span><span>eval() on every payment</span><span>·</span><span>0 cents moved by a stolen key</span><span>·</span><span>Open source · MIT</span><span>·</span><span>X Layer · TapeOut</span><span>·</span>
+  </div>
+</section>
+
+<!-- PROBLEM / DEMO -->
+<section id="demo" class="mx-auto max-w-6xl px-5 py-20 sm:py-28">
+  <div class="reveal max-w-2xl">
+    <span class="label">The problem</span>
+    <h2 class="mt-3 font-display text-4xl font-semibold tracking-[-.045em] sm:text-5xl">One phished laptop. <span class="text-subtle">The whole treasury.</span></h2>
+    <p class="mt-4 text-lg text-muted">Teams pay contractors in USDT and USDC from a hot wallet. Policy lives in a dashboard the attacker never sees. Syn moves the policy into the vault's path: <b class="text-ink">no ALLOW, no transfer.</b></p>
+  </div>
+
+  <div class="reveal mt-12 grid gap-4 md:grid-cols-3">
+    <button class="demo-card card group p-6 text-left transition hover:-translate-y-1 hover:border-ok/60" data-s="0">
+      <div class="flex items-center justify-between"><span class="badge badge-paid">Allow</span><span class="font-mono text-sm text-subtle">$4,800</span></div>
+      <h3 class="mt-5 font-display text-xl font-semibold tracking-tight">Payroll to Ana</h3>
+      <p class="mt-2 text-muted">On the allowlist, under the daily limit. Paid instantly, no multisig ceremony.</p>
+      <span class="mt-5 inline-flex items-center gap-2 text-sm font-medium text-ok-text">Run it <span class="size-4 transition group-hover:translate-x-1" data-icon="arrow"></span></span>
+    </button>
+    <button class="demo-card card group p-6 text-left transition hover:-translate-y-1 hover:border-volt/60" data-s="1">
+      <div class="flex items-center justify-between"><span class="badge badge-queued">Wait</span><span class="font-mono text-sm text-subtle">$26,000</span></div>
+      <h3 class="mt-5 font-display text-xl font-semibold tracking-tight">Big supplier invoice</h3>
+      <p class="mt-2 text-muted">Above the $20k threshold. Queued behind a timelock, re-checked by the circuit at release.</p>
+      <span class="mt-5 inline-flex items-center gap-2 text-sm font-medium text-volt-text">Run it <span class="size-4 transition group-hover:translate-x-1" data-icon="arrow"></span></span>
+    </button>
+    <button class="demo-card card group p-6 text-left transition hover:-translate-y-1 hover:border-alert/60" data-s="2">
+      <div class="flex items-center justify-between"><span class="badge badge-blocked">Block</span><span class="font-mono text-sm text-subtle">$250,000</span></div>
+      <h3 class="mt-5 font-display text-xl font-semibold tracking-tight">Stolen operator key</h3>
+      <p class="mt-2 text-muted">New address, over the limit. Not one cent moves, and the attempt is recorded on chain.</p>
+      <span class="mt-5 inline-flex items-center gap-2 text-sm font-medium text-alert-text">Try to drain it <span class="size-4 transition group-hover:translate-x-1" data-icon="arrow"></span></span>
+    </button>
+  </div>
+  <p class="reveal mt-4 text-center text-sm text-subtle">Each card runs the real 2,765-byte Syn Guard netlist in your browser. The same bytes run on X Layer.</p>
+</section>
+
+<!-- HOW -->
+<section id="how" class="border-t border-line bg-surface/40">
+  <div class="mx-auto max-w-6xl px-5 py-20 sm:py-28">
+    <div class="reveal max-w-2xl">
+      <span class="label">How it works</span>
+      <h2 class="mt-3 font-display text-4xl font-semibold tracking-[-.045em] sm:text-5xl">Three roles. One circuit decides.</h2>
+    </div>
+    <div class="mt-12 grid gap-4 md:grid-cols-3">
+      <div class="reveal card p-6" style="transition-delay:.05s">
+        <div class="grid size-11 place-items-center rounded-xl bg-volt-tint text-volt-text"><span class="size-5" data-icon="users"></span></div>
+        <div class="label mt-6">01 · Owner</div>
+        <h3 class="mt-2 font-display text-xl font-semibold tracking-tight">The company sets the rules</h3>
+        <p class="mt-2 text-muted">A multisig picks who can be paid, the daily limit, the timelock threshold. It can freeze everything with one click.</p>
       </div>
-    </section>
-
-    <!-- ACTIVITY -->
-    <section data-v="activity" class="hidden">
-      <div class="card">
-        <h3>Activity</h3>
-        <table><thead><tr><th>Payee</th><th>Status</th><th class="amt">Amount</th><th></th></tr></thead><tbody id="actRows"></tbody></table>
+      <div class="reveal card p-6" style="transition-delay:.12s">
+        <div class="grid size-11 place-items-center rounded-xl bg-volt-tint text-volt-text"><span class="size-5" data-icon="send"></span></div>
+        <div class="label mt-6">02 · Operator</div>
+        <h3 class="mt-2 font-display text-xl font-semibold tracking-tight">Finance only asks to pay</h3>
+        <p class="mt-2 text-muted">The hot key that runs payroll can request payments. It cannot change a rule, add a payee or unfreeze.</p>
       </div>
-    </section>
-
-    <!-- PAYEES -->
-    <section data-v="payees" class="hidden">
-      <div class="card">
-        <h3>Allowlist</h3>
-        <p class="muted" style="margin-top:-6px">Only these addresses can ever receive money. Changing the list needs the owner key (a multisig), not the operator key that sends payroll.</p>
-        <table><thead><tr><th>Payee</th><th>Address</th><th>Status</th></tr></thead><tbody id="payeeRows"></tbody></table>
+      <div class="reveal card p-6" style="transition-delay:.19s">
+        <div class="grid size-11 place-items-center rounded-xl bg-volt-tint text-volt-text"><span class="size-5" data-icon="chip"></span></div>
+        <div class="label mt-6">03 · Syn Guard</div>
+        <h3 class="mt-2 font-display text-xl font-semibold tracking-tight">The circuit answers</h3>
+        <p class="mt-2 text-muted">The vault packs each payment into 67 bits and calls <code class="font-mono text-[.9em] text-ink">eval()</code> on TapeOut. ALLOW pays, WAIT queues, BLOCK records.</p>
       </div>
-    </section>
+    </div>
 
-    <!-- CIRCUIT -->
-    <section data-v="circuit" class="hidden">
-      <div class="grid g2">
-        <div class="card">
-          <h3>Proof, not promises</h3>
-          <p class="muted">The spend policy is a 395-gate NAND netlist taped out on TapeOut. The vault packs each payment into 67 bits, calls the processor's <span class="mono">eval()</span>, and only pays on <b>ALLOW</b>. Anyone can read the netlist on chain and check it.</p>
-          <div class="proof">
-            <div class="row"><span class="subtle">Circuit</span><span class="mono" id="cNand"></span></div>
-            <div class="row"><span class="subtle">Pins</span><span class="mono" id="cIo"></span></div>
-            <div class="row"><span class="subtle">Netlist</span><span class="mono" id="cBytes"></span></div>
-            <div class="row"><span class="subtle">Processor</span><span class="mono" id="cProc"></span></div>
-            <div class="row"><span class="subtle">Circuit id</span><span class="mono" id="cId"></span></div>
-            <div class="row"><span class="subtle">Evaluated</span><span id="cWhere"></span></div>
-          </div>
-        </div>
-        <div class="card">
-          <h3>What the gates compute</h3>
-<pre class="mono" style="white-space:pre-wrap;color:var(--ink-muted);font-size:13px;line-height:1.6;margin:0">over  = amount + paid_today &gt; daily_limit
-large = amount &gt; timelock_threshold
-ok    = on_allowlist AND NOT frozen AND NOT over
-
-ALLOW = ok AND (NOT large OR timelock_elapsed)
-WAIT  = ok AND large AND NOT timelock_elapsed
-BLOCK = neither</pre>
-          <p class="subtle" style="font-size:13px;margin-bottom:0">16-bit adder + two 16/17-bit comparators + control, 395 NAND. Values are whole dollars; payments round up, so the circuit never under-counts.</p>
-        </div>
+    <!-- bento -->
+    <div class="mt-4 grid gap-4 md:grid-cols-6">
+      <div class="reveal card relative overflow-hidden p-6 md:col-span-4">
+        <div class="label">Why a circuit</div>
+        <h3 class="mt-2 font-display text-2xl font-semibold tracking-tight">The policy is a public object.</h3>
+        <p class="mt-2 max-w-lg text-muted">Not a backend promise, not <code class="font-mono text-[.9em]">if</code>-statements hidden in a contract. Anyone can read the netlist with <code class="font-mono text-[.9em]">netlist(id)</code> and re-run it with <code class="font-mono text-[.9em]">eval()</code>. Auditors, investors and your accountant check the same bytes.</p>
+<pre class="mt-5 overflow-auto rounded-xl border border-line bg-bg p-4 font-mono text-[13px] leading-relaxed text-muted">over  = amount + paid_today &gt; daily_limit
+ok    = allowlisted AND NOT frozen AND NOT over
+<span class="text-ok-text">ALLOW</span> = ok AND (small OR timelock_elapsed)
+<span class="text-volt-text">WAIT </span> = ok AND large AND NOT timelock_elapsed
+<span class="text-alert-text">BLOCK</span> = neither</pre>
       </div>
-    </section>
-  </main>
-</div>
-<div class="toast" id="toast"></div>
-<script src="vendor/ethers.umd.min.js"></script>
-<script src="js/config.js"></script>
+      <div class="reveal card flex flex-col justify-between p-6 md:col-span-2">
+        <div><div class="label">Gates</div><div class="mt-2 font-display text-6xl font-semibold tracking-[-.05em]">395</div><p class="mt-2 text-muted">NAND gates, taped out once. Every Syn vault points at them.</p></div>
+        <div class="mt-6 grid grid-cols-2 gap-3 text-sm"><div class="rounded-xl bg-surface-2 p-3"><div class="label">Inputs</div><div class="font-mono text-lg">67</div></div><div class="rounded-xl bg-surface-2 p-3"><div class="label">Outputs</div><div class="font-mono text-lg">2</div></div></div>
+      </div>
+      <div class="reveal card p-6 md:col-span-2">
+        <span class="size-6 text-volt-text block" data-icon="lock"></span>
+        <h3 class="mt-4 font-display text-lg font-semibold">Freeze in one click</h3>
+        <p class="mt-1 text-muted">Owner flips one bit. Every payment, queued ones too, becomes BLOCK.</p>
+      </div>
+      <div class="reveal card p-6 md:col-span-2">
+        <span class="size-6 text-volt-text block" data-icon="list"></span>
+        <h3 class="mt-4 font-display text-lg font-semibold">Evidence, not silence</h3>
+        <p class="mt-1 text-muted">Blocked attempts don't revert. They are recorded on chain, with who tried and why.</p>
+      </div>
+      <div class="reveal card p-6 md:col-span-2">
+        <span class="size-6 text-volt-text block" data-icon="book"></span>
+        <h3 class="mt-4 font-display text-lg font-semibold">Open source</h3>
+        <p class="mt-1 text-muted">Circuit generator, vault, tests and this app. MIT. <a class="underline underline-offset-4 hover:text-ink" href="https://github.com/synvaultt/syn-xlayer">Read the code</a>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="mx-auto max-w-3xl px-5 py-20 sm:py-28">
+  <div class="reveal text-center">
+    <span class="label">FAQ</span>
+    <h2 class="mt-3 font-display text-4xl font-semibold tracking-[-.045em] sm:text-5xl">Questions, answered.</h2>
+  </div>
+  <div class="reveal mt-10 divide-y divide-line rounded-2xl border border-line bg-surface" id="faqList"></div>
+</section>
+
+<!-- CTA -->
+<section class="px-5 pb-20">
+  <div class="reveal relative mx-auto max-w-6xl overflow-hidden rounded-[28px] bg-graphite dark:border dark:border-line px-6 py-16 text-offwhite sm:px-14 sm:py-20">
+    <div id="ctaWall" class="pointer-events-none absolute inset-0 opacity-80" style="-webkit-mask-image:linear-gradient(90deg,transparent 25%,#000 85%);mask-image:linear-gradient(90deg,transparent 25%,#000 85%);--ink:#F2F2EA;--volt:#D0E846;--dim-sym:#2D3224;--dim-bar:#3F4632"></div>
+    <div class="relative max-w-xl">
+      <h2 class="font-display text-4xl font-semibold leading-[.95] tracking-[-.05em] sm:text-6xl">Make your treasury<br><span class="text-volt-bright">say no.</span></h2>
+      <p class="mt-5 text-lg text-[#C9CBBD]">Open the demo vault in seconds. Deploy your own on X Layer in seven signed steps.</p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="app.html" class="btn !border-volt-bright !bg-volt-bright !px-5 !py-3 !text-base !font-semibold !text-graphite">Open the app <span class="size-4" data-icon="arrow"></span></a>
+        <a href="setup.html" class="btn !border-[#2D3224] !bg-transparent !px-5 !py-3 !text-base !text-offwhite hover:!bg-[#262B1F]">Deploy a vault</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="border-t border-line">
+  <div class="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex items-center gap-4"><span data-lockup="22"></span><span class="text-sm text-subtle">The vault that says no.</span></div>
+    <nav class="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
+      <a class="hover:text-ink" href="app.html">App</a><a class="hover:text-ink" href="docs.html">Docs</a><a class="hover:text-ink" href="setup.html">Deploy</a>
+      <a class="inline-flex items-center gap-1.5 hover:text-ink" href="https://github.com/synvaultt/syn-xlayer"><span class="size-4" data-icon="github"></span>GitHub</a>
+    </nav>
+  </div>
+  <p class="mx-auto max-w-6xl px-5 pb-10 text-xs text-subtle">Hackathon build for X Layer TapeOut Accelerate. Unaudited. Demo stablecoin only.</p>
+</footer>
+
 <script src="js/build.js"></script>
 <script src="js/brand.js"></script>
 <script src="js/tap02.js"></script>
-<script src="js/app.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/faq.js"></script>
+<script>
+(() => {
+  const B = SYN_BUILD, T = TAP02, NL = T.hexToBytes(B.guard.netlist), $ = (s) => document.querySelector(s);
+  const wall = () => { $("#heroWall").innerHTML = SynUI.symbolWall(9, 7, 6, 3); $("#ctaWall").innerHTML = SynUI.symbolWall(14, 5, 10, 2, 50, 34); };
+  wall();
+  const S = [
+    { who: "Ana Ribeiro · Lisbon", ini: "AR", memo: "Salary · November", amt: 4800, inList: 1, spent: 21500 - 4800 },
+    { who: "Northwind Cloud · supplier", ini: "NC", memo: "Annual cloud contract", amt: 26000, inList: 1, spent: 0 },
+    { who: "0x9f3a…3a4b · unknown", ini: "?", memo: "URGENT transfer (stolen key)", amt: 250000, inList: 0, spent: 21500 },
+  ];
+  const lock = (k) => {
+    const stem = '<rect x="27" y="4" width="10" height="15" fill="currentColor"/><rect x="27" y="45" width="10" height="15" fill="currentColor"/>';
+    if (k === "allow") return `<svg viewBox="0 0 64 64" class="size-10 shrink-0 text-ok-text">${stem}<rect x="27" y="19" width="10" height="26" fill="currentColor" opacity=".3"/><line x1="44" y1="14" x2="58" y2="23" stroke="var(--ok)" stroke-width="8"/></svg>`;
+    if (k === "wait") return `<svg viewBox="0 0 64 64" class="size-10 shrink-0 text-ink">${stem}<line x1="10" y1="32" x2="54" y2="32" stroke="var(--volt)" stroke-width="8" stroke-dasharray="7 5"/></svg>`;
+    return `<svg viewBox="0 0 64 64" class="size-10 shrink-0 text-ink">${stem}<line x1="12" y1="18.7" x2="52" y2="45.3" stroke="var(--volt)" stroke-width="10"/></svg>`;
+  };
+  let run = 0, auto = true, cur = 0;
+  async function play(i) {
+    const id = ++run, s = S[i]; cur = i;
+    const inp = { inList: s.inList, frozen: 0, elapsed: 0, amount: Math.min(65535, s.amt), spent: s.spent, limit: 50000, big: 20000 };
+    $("#heroWho").textContent = s.who; $("#heroMemo").textContent = s.memo; $("#heroAvatar").textContent = s.ini;
+    $("#heroAmt").innerHTML = `$${s.amt.toLocaleString("en-US")}`;
+    document.querySelectorAll("#heroChips [data-s]").forEach((b) => b.classList.toggle("!border-volt", +b.dataset.s === i));
+    const bits = T.guardInputs(inp);
+    $("#heroBits").innerHTML = bits.map((v, k) => `<span class="bit ${k < 3 ? "flag" : ""}"></span>`).join("");
+    const v = $("#heroVerdict"); v.className = "mt-4 flex min-h-[76px] items-center gap-4 rounded-xl border border-line p-4 transition-all duration-300";
+    v.innerHTML = `<span class="text-sm text-subtle">Evaluating ${B.guard.nand} NAND gates…</span>`;
+    const g = $("#heroGates"); g.style.transition = "none"; g.style.width = "0"; await new Promise((r) => setTimeout(r, 30));
+    const spans = $("#heroBits").children;
+    for (let k = 0; k < bits.length; k++) { if (id !== run) return; if (bits[k]) spans[k].classList.add("on"); if (k % 6 === 0) await new Promise((r) => setTimeout(r, 16)); }
+    g.style.transition = "width .8s cubic-bezier(.3,.6,.2,1)"; g.style.width = "100%";
+    await new Promise((r) => setTimeout(r, 850)); if (id !== run) return;
+    const o = T.evalNetlist(NL, B.guard.nIn, B.guard.nOut, bits).outputs;
+    const k = o[0] ? "allow" : o[1] ? "wait" : "block";
+    const t = { allow: ["ALLOW", "Inside the policy. Paid.", "bg-ok-tint border-ok/40", "text-ok-text"], wait: ["WAIT · timelock", "Large payment. Queued, re-checked at release.", "bg-volt-tint border-volt/40", "text-volt-text"], block: ["BLOCK · Syn says no.", "Not on the allowlist, over the limit. Nothing moves.", "bg-alert-tint border-alert/40 animate-shake", "text-alert-text"] }[k];
+    v.className = `mt-4 flex min-h-[76px] items-center gap-4 rounded-xl border p-4 transition-all duration-300 ${t[2]}`;
+    v.innerHTML = `${lock(k)}<div><div class="font-display text-xl font-semibold tracking-tight ${t[3]}">${t[0]}</div><div class="text-sm text-muted">${t[1]}</div><div class="label mt-1">out = [ALLOW ${o[0]}, WAIT ${o[1]}]</div></div>`;
+    if (k === "block") $("#heroAmt").innerHTML = `<span class="strike">$${s.amt.toLocaleString("en-US")}</span>`;
+  }
+  async function loop() { while (auto) { await play(cur); await new Promise((r) => setTimeout(r, 2600)); if (!auto) break; cur = (cur + 1) % 3; } }
+  document.querySelectorAll("#heroChips [data-s]").forEach((b) => b.onclick = () => { auto = false; play(+b.dataset.s); });
+  document.querySelectorAll(".demo-card").forEach((b) => b.onclick = () => { auto = false; document.querySelector("#heroVerdict").scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => play(+b.dataset.s), 350); });
+  loop();
+  SYN_FAQ.render(document.querySelector("#faqList"), 7);
+})();
+</script>
 </body>
 </html>

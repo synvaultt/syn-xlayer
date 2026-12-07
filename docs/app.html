@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Syn · Vault</title>
+<meta name="theme-color" content="#14170F">
+<link rel="icon" href="favicon.svg">
+<script>(()=>{try{const t=localStorage.getItem("syn-theme");const d=t?t==="dark":!matchMedia("(prefers-color-scheme: light)").matches;document.documentElement.classList.toggle("dark",d)}catch(e){document.documentElement.classList.add("dark")}})()</script>
+<link rel="stylesheet" href="css/tw.css">
+</head>
+<body class="overflow-x-hidden bg-bg text-ink antialiased">
+<div class="flex min-h-dvh">
+
+  <!-- SIDEBAR (desktop) -->
+  <aside class="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-8 border-r border-line px-4 py-6 lg:flex">
+    <a href="./" class="px-2" aria-label="Syn home"><span data-lockup="28"></span></a>
+    <nav class="flex flex-col gap-1" id="sideNav"></nav>
+    <div class="mt-auto flex flex-col gap-3">
+      <span id="modeChip" class="inline-flex items-center gap-2 self-start rounded-full border border-line px-3 py-1.5 font-mono text-[11px] uppercase tracking-[.08em] text-muted"><i class="size-2 rounded-full bg-volt"></i><span>Demo</span></span>
+      <a href="docs.html" class="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-muted hover:bg-surface-2 hover:text-ink"><span class="size-4" data-icon="book"></span>Documentation</a>
+      <a href="setup.html" class="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-muted hover:bg-surface-2 hover:text-ink"><span class="size-4" data-icon="plus"></span>Deploy your vault</a>
+    </div>
+  </aside>
+
+  <div class="flex min-w-0 flex-1 flex-col">
+    <!-- TOP BAR -->
+    <header class="sticky top-0 z-30 border-b border-line/70 bg-glass backdrop-blur-xl">
+      <div class="mx-auto flex max-w-[1180px] items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-9">
+        <div class="flex min-w-0 items-center gap-3">
+          <a href="./" class="lg:hidden" aria-label="Syn home"><span data-lockup="24"></span></a>
+          <div class="hidden min-w-0 lg:block">
+            <div id="vaultName" class="truncate font-display text-xl font-semibold tracking-[-.03em]">Treasury</div>
+            <div class="text-[13px] text-subtle">Every payment is checked by a NAND circuit on X Layer.</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <div id="demoTools" class="hidden gap-2 xl:flex">
+            <button class="btn btn-sm" data-demo="payroll">Run payroll</button>
+            <button class="btn btn-sm btn-danger" data-demo="attack">Simulate stolen key</button>
+          </div>
+          <button id="connect" class="btn btn-volt btn-sm hidden">Connect wallet</button>
+          <button id="helpBtn" class="icon-btn relative" aria-label="Help, tour and FAQ" title="Help, tour and FAQ"><span class="size-5" data-icon="help"></span><span id="helpPing" class="absolute -right-0.5 -top-0.5 hidden size-2.5 rounded-full bg-volt ring-2 ring-bg"></span></button>
+          <button class="icon-btn" data-theme-toggle></button>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto w-full max-w-[1180px] flex-1 px-4 pb-28 pt-5 sm:px-6 lg:px-9 lg:pb-12 lg:pt-8">
+      <div class="mb-5 lg:hidden"><div id="vaultNameM" class="font-display text-2xl font-semibold tracking-[-.03em]">Treasury</div><div class="text-[13px] text-subtle">Checked by a NAND circuit on X Layer.</div></div>
+
+      <!-- OVERVIEW -->
+      <section data-v="overview" class="view">
+        <div class="mb-5 flex items-center gap-4 overflow-hidden rounded-2xl border border-line bg-gradient-to-r from-surface to-transparent p-4">
+          <svg viewBox="0 0 64 64" class="size-8 shrink-0" aria-hidden="true"><rect x="27" y="4" width="10" height="15" fill="currentColor"/><rect x="27" y="45" width="10" height="15" fill="currentColor"/><line x1="12" y1="18.7" x2="52" y2="45.3" stroke="var(--volt)" stroke-width="10"/></svg>
+          <p class="text-[15px]"><b>Hackers ask. Syn says no.</b> <span class="text-muted">These rules live in a TapeOut circuit. The vault cannot move money the circuit refuses.</span></p>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-3" id="tStats">
+          <div class="card p-5"><div class="label">Vault balance</div><div id="balance" class="mt-3 font-display text-4xl font-semibold tracking-[-.045em]">$0</div><div class="mt-2 text-sm text-subtle">Stablecoin on X Layer</div></div>
+          <div class="card p-5"><div class="label">Paid today</div><div id="spent" class="mt-3 font-display text-4xl font-semibold tracking-[-.045em]">$0</div><div id="limit" class="mt-2 text-sm text-subtle"></div><div class="mt-3 h-2 overflow-hidden rounded-full bg-surface-2"><div id="spentBar" class="h-full w-0 rounded-full bg-volt transition-[width] duration-700"></div></div></div>
+          <div class="card p-5"><div class="label">Attempts blocked</div><div id="blockedN" class="mt-3 font-display text-4xl font-semibold tracking-[-.045em]">0</div><div id="blockedSum" class="mt-2 text-sm text-subtle"></div></div>
+        </div>
+        <div class="mt-4 grid gap-4 lg:grid-cols-[1.3fr_1fr]">
+          <div class="card p-5">
+            <div class="mb-2 flex items-center justify-between"><h3 class="font-display text-lg font-semibold tracking-tight">Recent activity</h3><button class="btn btn-sm" data-go="activity">See all</button></div>
+            <div id="recentRows"></div>
+          </div>
+          <div class="card p-5" id="tPolicy">
+            <h3 class="font-display text-lg font-semibold tracking-tight">Spend policy</h3>
+            <dl class="mt-3 divide-y divide-line text-[15px]">
+              <div class="flex justify-between py-3"><dt class="text-muted">Allowlist</dt><dd id="pAllow" class="font-mono"></dd></div>
+              <div class="flex justify-between py-3"><dt class="text-muted">Daily limit</dt><dd id="pLimit" class="font-mono"></dd></div>
+              <div class="flex justify-between py-3"><dt class="text-muted">Timelock</dt><dd id="pBig" class="font-mono"></dd></div>
+              <div class="flex justify-between py-3"><dt class="text-muted">Status</dt><dd id="pFrozen"></dd></div>
+            </dl>
+            <button id="freezeBtn" class="btn btn-danger mt-3 w-full">Freeze vault</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAY -->
+      <section data-v="pay" class="view hidden">
+        <div class="grid gap-4 lg:grid-cols-2">
+          <div class="card p-5" id="tPayForm">
+            <h3 class="font-display text-lg font-semibold tracking-tight">New payment</h3>
+            <form id="payForm" class="mt-4 flex flex-col gap-4">
+              <label class="flex flex-col gap-1.5"><span class="label">To</span><select id="to" class="field"></select><input id="customTo" class="field hidden" placeholder="0x… any address" autocomplete="off"></label>
+              <label class="flex flex-col gap-1.5"><span class="label">Amount (USD)</span><input id="amount" class="field font-mono" type="number" min="0" step="0.01" value="4800" inputmode="decimal"></label>
+              <label class="flex flex-col gap-1.5"><span class="label">Memo</span><input id="memo" class="field" value="Salary · November"></label>
+              <button id="payBtn" class="btn btn-volt w-full !py-3">Ask the circuit &amp; pay</button>
+            </form>
+            <div class="mt-5 label">Try a scenario</div>
+            <div class="mt-2 flex flex-wrap gap-2" id="tScenarios">
+              <button class="btn btn-sm" data-demo="payroll">Run payroll</button>
+              <button class="btn btn-sm" data-demo="big">$26k supplier</button>
+              <button class="btn btn-sm" data-demo="overLimit">Over daily limit</button>
+              <button class="btn btn-sm btn-danger" data-demo="attack">Stolen key: drain $250k</button>
+              <button class="btn btn-sm" data-demo="skip">Skip 24h</button>
+            </div>
+          </div>
+          <div class="card p-5" id="tCircuit">
+            <div class="flex items-center justify-between"><h3 class="font-display text-lg font-semibold tracking-tight">Syn Guard circuit</h3><span class="badge badge-cancelled">395 NAND</span></div>
+            <div class="mt-4 rounded-xl border border-line bg-bg p-4">
+              <div class="label">67 input bits</div>
+              <div id="bits" class="mt-2 flex flex-wrap gap-[3px]"></div>
+              <div class="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-6">
+                <div><div class="label">allowlist</div><div id="gIn" class="font-mono text-sm">—</div></div>
+                <div><div class="label">frozen</div><div id="gFr" class="font-mono text-sm">—</div></div>
+                <div><div class="label">amount</div><div id="gAmt" class="font-mono text-sm">—</div></div>
+                <div><div class="label">today</div><div id="gSp" class="font-mono text-sm">—</div></div>
+                <div><div class="label">limit</div><div id="gLim" class="font-mono text-sm">—</div></div>
+                <div><div class="label">timelock &gt;</div><div id="gBig" class="font-mono text-sm">—</div></div>
+              </div>
+              <div class="mt-4 h-1.5 overflow-hidden rounded-full bg-surface-2"><div id="gates" class="h-full w-0 rounded-full bg-gradient-to-r from-subtle to-volt"></div></div>
+              <div id="gateTxt" class="mt-2 text-[13px] text-subtle">Waiting for a payment.</div>
+            </div>
+            <div id="verdict" class="mt-4 flex items-center gap-4 rounded-xl border border-line p-4 opacity-0 transition-all duration-300"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ACTIVITY -->
+      <section data-v="activity" class="view hidden">
+        <div class="card p-5" id="tActivity">
+          <h3 class="font-display text-lg font-semibold tracking-tight">Activity</h3>
+          <div id="actRows" class="mt-2"></div>
+        </div>
+      </section>
+
+      <!-- PAYEES -->
+      <section data-v="payees" class="view hidden">
+        <div class="card p-5">
+          <h3 class="font-display text-lg font-semibold tracking-tight">Allowlist</h3>
+          <p class="mt-1 text-[15px] text-muted">Only these addresses can ever receive money. Changing the list needs the owner key (a multisig), not the operator key that sends payroll.</p>
+          <div id="payeeRows" class="mt-3"></div>
+        </div>
+      </section>
+
+      <!-- CIRCUIT -->
+      <section data-v="circuit" class="view hidden">
+        <div class="grid gap-4 lg:grid-cols-2">
+          <div class="card p-5">
+            <h3 class="font-display text-lg font-semibold tracking-tight">Proof, not promises</h3>
+            <p class="mt-2 text-[15px] text-muted">The spend policy is a 395-gate NAND netlist taped out on TapeOut. The vault packs each payment into 67 bits, calls the processor's <code class="font-mono text-ink">eval()</code>, and only pays on <b class="text-ink">ALLOW</b>. Anyone can read the netlist on chain and check it.</p>
+            <dl class="mt-4 divide-y divide-dashed divide-line text-sm">
+              <div class="flex justify-between py-2.5"><dt class="text-subtle">Circuit</dt><dd id="cNand" class="font-mono"></dd></div>
+              <div class="flex justify-between py-2.5"><dt class="text-subtle">Pins</dt><dd id="cIo" class="font-mono"></dd></div>
+              <div class="flex justify-between py-2.5"><dt class="text-subtle">Netlist</dt><dd id="cBytes" class="font-mono"></dd></div>
+              <div class="flex justify-between py-2.5"><dt class="text-subtle">Processor</dt><dd id="cProc" class="font-mono"></dd></div>
+              <div class="flex justify-between py-2.5"><dt class="text-subtle">Circuit id</dt><dd id="cId" class="font-mono"></dd></div>
+              <div class="flex justify-between gap-4 py-2.5"><dt class="text-subtle">Evaluated</dt><dd id="cWhere" class="text-right"></dd></div>
+            </dl>
+          </div>
+          <div class="card p-5">
+            <h3 class="font-display text-lg font-semibold tracking-tight">What the gates compute</h3>
+<pre class="mt-3 overflow-auto rounded-xl border border-line bg-bg p-4 font-mono text-[13px] leading-relaxed text-muted">over  = amount + paid_today &gt; daily_limit
+large = amount &gt; timelock_threshold
+ok    = on_allowlist AND NOT frozen AND NOT over
+
+<span class="text-ok-text">ALLOW</span> = ok AND (NOT large OR timelock_elapsed)
+<span class="text-volt-text">WAIT </span> = ok AND large AND NOT timelock_elapsed
+<span class="text-alert-text">BLOCK</span> = neither</pre>
+            <p class="mt-3 text-[13px] text-subtle">16-bit adder + two comparators + control, 395 NAND. Values are whole dollars; payments round up, so the circuit never under-counts. <a class="underline underline-offset-4 hover:text-ink" href="docs.html#circuit">Read the spec</a>.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- BOTTOM NAV (mobile) -->
+<nav id="bottomNav" class="fixed inset-x-3 bottom-3 z-40 flex justify-between rounded-2xl border border-line bg-glass px-2 py-1.5 shadow-[0_10px_40px_-10px_rgba(0,0,0,.45)] backdrop-blur-xl lg:hidden" style="margin-bottom:env(safe-area-inset-bottom)"></nav>
+
+<!-- HELP DRAWER -->
+<div id="help" class="fixed inset-0 z-50 hidden">
+  <div data-close class="absolute inset-0 bg-black/50 opacity-0 transition-opacity duration-300"></div>
+  <aside class="absolute inset-y-0 right-0 flex w-full max-w-md translate-x-full flex-col border-l border-line bg-bg transition-transform duration-300">
+    <div class="flex items-center justify-between border-b border-line px-5 py-4"><div class="font-display text-lg font-semibold">Help</div><button class="icon-btn" data-close aria-label="Close"><span class="size-5" data-icon="x"></span></button></div>
+    <div class="flex-1 overflow-auto p-5">
+      <button id="startTour" class="group flex w-full items-center gap-4 rounded-2xl border border-line bg-surface p-4 text-left transition hover:border-volt">
+        <span class="grid size-11 place-items-center rounded-xl bg-volt text-graphite"><svg viewBox="0 0 24 24" class="size-5" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg></span>
+        <span class="flex-1"><span class="block font-medium">Take the tour</span><span class="block text-sm text-subtle">6 quick steps through the vault</span></span>
+        <span class="size-4 text-subtle transition group-hover:translate-x-1" data-icon="arrow"></span>
+      </button>
+      <a href="docs.html" class="group mt-3 flex w-full items-center gap-4 rounded-2xl border border-line bg-surface p-4 transition hover:border-volt">
+        <span class="grid size-11 place-items-center rounded-xl bg-surface-2"><span class="size-5" data-icon="book"></span></span>
+        <span class="flex-1"><span class="block font-medium">Documentation</span><span class="block text-sm text-subtle">Concepts, circuit, contracts, deploy</span></span>
+        <span class="size-4 text-subtle transition group-hover:translate-x-1" data-icon="arrow"></span>
+      </a>
+      <div class="label mt-7 mb-2">Frequent questions</div>
+      <div id="helpFaq" class="divide-y divide-line rounded-2xl border border-line bg-surface"></div>
+    </div>
+  </aside>
+</div>
+
+<!-- TOUR -->
+<div id="tour" class="fixed inset-0 z-[60] hidden">
+  <div id="tourShade" class="absolute inset-0"></div>
+  <div id="tourSpot" class="pointer-events-none absolute rounded-2xl ring-2 ring-volt transition-all duration-500 ease-[cubic-bezier(.2,.8,.2,1)]" style="box-shadow:0 0 0 9999px rgba(10,12,8,.72)"></div>
+  <div id="tourCard" class="absolute w-[min(380px,calc(100vw-24px))] rounded-2xl border border-line bg-surface p-5 shadow-[0_30px_80px_-20px_rgba(0,0,0,.6)] transition-all duration-500 ease-[cubic-bezier(.2,.8,.2,1)]"></div>
+</div>
+
+<div id="toast" class="pointer-events-none fixed bottom-24 right-4 z-50 max-w-sm translate-y-4 rounded-xl border border-line bg-surface-2 px-4 py-3 text-[15px] opacity-0 shadow-xl transition-all duration-300 lg:bottom-6 lg:right-6"></div>
+
+<script src="vendor/ethers.umd.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/build.js"></script>
+<script src="js/brand.js"></script>
+<script src="js/tap02.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/faq.js"></script>
+<script src="js/app.js"></script>
+<script src="js/tour.js"></script>
+</body>
+</html>
