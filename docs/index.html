@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#14170F">
 <link rel="icon" href="favicon.svg">
 <script>(()=>{try{const t=localStorage.getItem("syn-theme");const d=t?t==="dark":!matchMedia("(prefers-color-scheme: light)").matches;document.documentElement.classList.toggle("dark",d)}catch(e){document.documentElement.classList.add("dark")}})()</script>
-<link rel="stylesheet" href="css/tw.css">
+<link rel="stylesheet" href="css/tw.css?v=20261207c">
 </head>
 <body class="overflow-x-hidden bg-bg text-ink antialiased">
 
@@ -125,61 +125,47 @@
 <!-- HOW -->
 <section id="how" class="border-t border-line bg-surface/40">
   <div class="mx-auto max-w-6xl px-5 py-20 sm:py-28">
-    <div class="reveal max-w-2xl">
-      <span class="label">How it works</span>
-      <h2 class="mt-3 font-display text-4xl font-semibold tracking-[-.045em] sm:text-5xl">Three roles. One circuit decides.</h2>
-    </div>
-    <div class="mt-12 grid gap-4 md:grid-cols-3">
-      <div class="reveal card p-6" style="transition-delay:.05s">
-        <div class="grid size-11 place-items-center rounded-xl bg-volt-tint text-volt-text"><span class="size-5" data-icon="users"></span></div>
-        <div class="label mt-6">01 · Owner</div>
-        <h3 class="mt-2 font-display text-xl font-semibold tracking-tight">The company sets the rules</h3>
-        <p class="mt-2 text-muted">A multisig picks who can be paid, the daily limit, the timelock threshold. It can freeze everything with one click.</p>
+    <div class="reveal flex flex-col justify-between gap-6 md:flex-row md:items-end">
+      <div>
+        <span class="label">How it works</span>
+        <h2 class="mt-3 font-display text-4xl font-semibold tracking-[-.045em] sm:text-6xl">The circuit decides.</h2>
       </div>
-      <div class="reveal card p-6" style="transition-delay:.12s">
-        <div class="grid size-11 place-items-center rounded-xl bg-volt-tint text-volt-text"><span class="size-5" data-icon="send"></span></div>
-        <div class="label mt-6">02 · Operator</div>
-        <h3 class="mt-2 font-display text-xl font-semibold tracking-tight">Finance only asks to pay</h3>
-        <p class="mt-2 text-muted">The hot key that runs payroll can request payments. It cannot change a rule, add a payee or unfreeze.</p>
-      </div>
-      <div class="reveal card p-6" style="transition-delay:.19s">
-        <div class="grid size-11 place-items-center rounded-xl bg-volt-tint text-volt-text"><span class="size-5" data-icon="chip"></span></div>
-        <div class="label mt-6">03 · Syn Guard</div>
-        <h3 class="mt-2 font-display text-xl font-semibold tracking-tight">The circuit answers</h3>
-        <p class="mt-2 text-muted">The vault packs each payment into 67 bits and calls <code class="font-mono text-[.9em] text-ink">eval()</code> on TapeOut. ALLOW pays, WAIT queues, BLOCK records.</p>
+      <div class="flex flex-wrap gap-2 font-mono text-[12px] uppercase tracking-[.1em]">
+        <span class="flex items-center gap-2 rounded-full border border-line px-3 py-1.5 text-muted"><i class="size-2 rounded-full bg-ink"></i>Owner sets rules</span>
+        <span class="flex items-center gap-2 rounded-full border border-line px-3 py-1.5 text-muted"><i class="size-2 rounded-full bg-subtle"></i>Operator asks</span>
+        <span class="flex items-center gap-2 rounded-full border border-line px-3 py-1.5 text-muted"><i class="size-2 rounded-full bg-volt"></i>Circuit answers</span>
       </div>
     </div>
 
-    <!-- bento -->
-    <div class="mt-4 grid gap-4 md:grid-cols-6">
-      <div class="reveal card relative overflow-hidden p-6 md:col-span-4">
-        <div class="label">Why a circuit</div>
-        <h3 class="mt-2 font-display text-2xl font-semibold tracking-tight">The policy is a public object.</h3>
-        <p class="mt-2 max-w-lg text-muted">Not a backend promise, not <code class="font-mono text-[.9em]">if</code>-statements hidden in a contract. Anyone can read the netlist with <code class="font-mono text-[.9em]">netlist(id)</code> and re-run it with <code class="font-mono text-[.9em]">eval()</code>. Auditors, investors and your accountant check the same bytes.</p>
-<pre class="mt-5 overflow-auto rounded-xl border border-line bg-bg p-4 font-mono text-[13px] leading-relaxed text-muted">over  = amount + paid_today &gt; daily_limit
-ok    = allowlisted AND NOT frozen AND NOT over
-<span class="text-ok-text">ALLOW</span> = ok AND (small OR timelock_elapsed)
-<span class="text-volt-text">WAIT </span> = ok AND large AND NOT timelock_elapsed
-<span class="text-alert-text">BLOCK</span> = neither</pre>
+    <div class="reveal relative mt-10 overflow-hidden rounded-[28px] border border-line bg-bg" id="flowWrap">
+      <div class="pointer-events-none absolute inset-0 opacity-[.35]" style="background-image:radial-gradient(var(--line) 1px,transparent 1.2px);background-size:22px 22px"></div>
+      <div id="flowDesk" class="relative hidden md:block"></div>
+      <div id="flowMob" class="relative md:hidden"></div>
+      <div class="relative flex items-center justify-between gap-3 border-t border-line px-5 py-3 font-mono text-[12px] uppercase tracking-[.1em] text-subtle">
+        <span id="flowCaption">Payroll · on the allowlist · under the limit</span>
+        <span class="hidden items-center gap-2 sm:flex"><i class="size-1.5 rounded-full bg-volt animate-pulse-soft"></i>real netlist · live</span>
       </div>
-      <div class="reveal card flex flex-col justify-between p-6 md:col-span-2">
-        <div><div class="label">Gates</div><div class="mt-2 font-display text-6xl font-semibold tracking-[-.05em]">395</div><p class="mt-2 text-muted">NAND gates, taped out once. Every Syn vault points at them.</p></div>
-        <div class="mt-6 grid grid-cols-2 gap-3 text-sm"><div class="rounded-xl bg-surface-2 p-3"><div class="label">Inputs</div><div class="font-mono text-lg">67</div></div><div class="rounded-xl bg-surface-2 p-3"><div class="label">Outputs</div><div class="font-mono text-lg">2</div></div></div>
+    </div>
+
+    <div class="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div class="reveal card group p-5 transition hover:-translate-y-1" style="transition-delay:.05s">
+        <div class="font-display text-5xl font-semibold tracking-[-.05em]"><span data-count="395">0</span></div>
+        <div class="mt-2 text-muted">NAND gates, taped out once</div>
       </div>
-      <div class="reveal card p-6 md:col-span-2">
-        <span class="size-6 text-volt-text block" data-icon="lock"></span>
-        <h3 class="mt-4 font-display text-lg font-semibold">Freeze in one click</h3>
-        <p class="mt-1 text-muted">Owner flips one bit. Every payment, queued ones too, becomes BLOCK.</p>
+      <div class="reveal card group p-5 transition hover:-translate-y-1" style="transition-delay:.1s">
+        <span class="block size-7 text-volt-text transition duration-500 group-hover:rotate-90" data-icon="chip"></span>
+        <div class="mt-4 font-medium">Public policy</div>
+        <div class="text-sm text-subtle">Read it. Re-run it.</div>
       </div>
-      <div class="reveal card p-6 md:col-span-2">
-        <span class="size-6 text-volt-text block" data-icon="list"></span>
-        <h3 class="mt-4 font-display text-lg font-semibold">Evidence, not silence</h3>
-        <p class="mt-1 text-muted">Blocked attempts don't revert. They are recorded on chain, with who tried and why.</p>
+      <div class="reveal card group p-5 transition hover:-translate-y-1" style="transition-delay:.15s">
+        <span class="block size-7 text-volt-text transition duration-300 group-hover:scale-110" data-icon="lock"></span>
+        <div class="mt-4 font-medium">One-click freeze</div>
+        <div class="text-sm text-subtle">Everything says no.</div>
       </div>
-      <div class="reveal card p-6 md:col-span-2">
-        <span class="size-6 text-volt-text block" data-icon="book"></span>
-        <h3 class="mt-4 font-display text-lg font-semibold">Open source</h3>
-        <p class="mt-1 text-muted">Circuit generator, vault, tests and this app. MIT. <a class="underline underline-offset-4 hover:text-ink" href="https://github.com/synvaultt/syn-xlayer">Read the code</a>.</p>
+      <div class="reveal card group p-5 transition hover:-translate-y-1" style="transition-delay:.2s">
+        <span class="block size-7 text-volt-text transition duration-300 group-hover:translate-x-1" data-icon="list"></span>
+        <div class="mt-4 font-medium">Evidence, not silence</div>
+        <div class="text-sm text-subtle">Blocked tries stay on chain.</div>
       </div>
     </div>
   </div>
@@ -221,11 +207,12 @@ ok    = allowlisted AND NOT frozen AND NOT over
   <p class="mx-auto max-w-6xl px-5 pb-10 text-xs text-subtle">Hackathon build for X Layer TapeOut Accelerate. Unaudited. Demo stablecoin only.</p>
 </footer>
 
-<script src="js/build.js"></script>
-<script src="js/brand.js"></script>
-<script src="js/tap02.js"></script>
-<script src="js/ui.js"></script>
-<script src="js/faq.js"></script>
+<script src="js/build.js?v=20261207c"></script>
+<script src="js/brand.js?v=20261207c"></script>
+<script src="js/tap02.js?v=20261207c"></script>
+<script src="js/ui.js?v=20261207c"></script>
+<script src="js/faq.js?v=20261207c"></script>
+<script src="js/flow.js?v=20261207c"></script>
 <script>
 (() => {
   const B = SYN_BUILD, T = TAP02, NL = T.hexToBytes(B.guard.netlist), $ = (s) => document.querySelector(s);
