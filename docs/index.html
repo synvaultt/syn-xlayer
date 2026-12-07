@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Syn — the vault that says no</title>
+<meta name="description" content="A company treasury on X Layer whose spend policy is a TapeOut NAND circuit. A stolen key gets BLOCK.">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="css/syn.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="logo" id="logo"></div>
+    <nav class="nav">
+      <button data-v="overview" class="on"><span class="dot"></span>Overview</button>
+      <button data-v="pay"><span class="dot"></span>Pay</button>
+      <button data-v="activity"><span class="dot"></span>Activity</button>
+      <button data-v="payees"><span class="dot"></span>Allowlist</button>
+      <button data-v="circuit"><span class="dot"></span>Circuit</button>
+    </nav>
+    <div class="foot">
+      <span class="chip" id="modeChip"><i></i><span>Demo</span></span>
+      <a class="label" href="setup.html" style="text-decoration:none">Deploy your vault →</a>
+    </div>
+  </aside>
+
+  <main>
+    <div class="top">
+      <div>
+        <h1 id="vaultName">Treasury</h1>
+        <div class="sub">Every payment is checked by a NAND circuit taped out on X Layer.</div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <div id="demoTools" style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn sm" data-demo="payroll">Run payroll</button>
+          <button class="btn sm danger" data-demo="attack">Simulate stolen key</button>
+        </div>
+        <button class="btn volt hidden" id="connect">Connect wallet</button>
+      </div>
+    </div>
+
+    <!-- OVERVIEW -->
+    <section data-v="overview">
+      <div class="hero-note"><span id="noteSym"></span><div><b>Hackers ask. Syn says no.</b> <span class="muted">The rules below live in a TapeOut circuit, not in a server. The vault cannot move money the circuit refuses.</span></div></div>
+      <div class="grid g3">
+        <div class="card"><div class="label">Vault balance</div><div class="big" id="balance" style="margin-top:12px">$0</div><div class="subtle" style="margin-top:8px">Stablecoin on X Layer</div></div>
+        <div class="card"><div class="label">Paid today</div><div class="big" id="spent" style="margin-top:12px">$0</div><div class="subtle" id="limit" style="margin-top:8px"></div><div class="bar"><b id="spentBar" style="width:0"></b></div></div>
+        <div class="card"><div class="label">Attempts blocked</div><div class="big" id="blockedN" style="margin-top:12px">0</div><div class="subtle" id="blockedSum" style="margin-top:8px"></div></div>
+      </div>
+      <div class="grid g2" style="margin-top:16px">
+        <div class="card">
+          <div class="row" style="margin-bottom:10px"><h3 style="margin:0">Recent activity</h3><button class="btn sm" onclick="document.querySelector('[data-v=activity]').click()">All</button></div>
+          <table><tbody id="recentRows"></tbody></table>
+        </div>
+        <div class="card">
+          <h3>Spend policy</h3>
+          <div class="kv">
+            <div class="row"><span class="muted">Allowlist</span><span class="mono" id="pAllow"></span></div>
+            <div class="row"><span class="muted">Daily limit</span><span class="mono" id="pLimit"></span></div>
+            <div class="row"><span class="muted">Timelock</span><span class="mono" id="pBig"></span></div>
+            <div class="row"><span class="muted">Status</span><span id="pFrozen"></span></div>
+          </div>
+          <button class="btn danger" id="freezeBtn" style="margin-top:14px;width:100%">Freeze vault</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAY -->
+    <section data-v="pay" class="hidden">
+      <div class="grid g2">
+        <div class="card">
+          <h3>New payment</h3>
+          <form id="payForm">
+            <div class="field"><label class="label" for="to">To</label><select id="to"></select><input id="customTo" class="hidden" placeholder="0x… any address" autocomplete="off"></div>
+            <div class="field"><label class="label" for="amount">Amount (USD)</label><input id="amount" type="number" min="0" step="0.01" value="4800"></div>
+            <div class="field"><label class="label" for="memo">Memo</label><input id="memo" value="Salary · November"></div>
+            <button class="btn volt" id="payBtn" style="width:100%">Ask the circuit &amp; pay</button>
+          </form>
+          <div class="quick" style="margin-top:16px">
+            <button class="btn sm" data-demo="payroll">Run payroll</button>
+            <button class="btn sm" data-demo="big">$26k supplier</button>
+            <button class="btn sm" data-demo="overLimit">Over daily limit</button>
+            <button class="btn sm danger" data-demo="attack">Stolen key: drain $250k</button>
+            <button class="btn sm" data-demo="skip">Skip 24h</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Syn Guard circuit</h3>
+          <div class="circuit">
+            <div class="label">67 input bits</div>
+            <div class="bits" id="bits"></div>
+            <div class="groups">
+              <div><span class="label">allowlist</span><b id="gIn">—</b></div>
+              <div><span class="label">frozen</span><b id="gFr">—</b></div>
+              <div><span class="label">amount</span><b id="gAmt">—</b></div>
+              <div><span class="label">paid today</span><b id="gSp">—</b></div>
+              <div><span class="label">limit</span><b id="gLim">—</b></div>
+              <div><span class="label">timelock above</span><b id="gBig">—</b></div>
+            </div>
+            <div class="gates" id="gates"><b></b></div>
+            <div class="subtle" id="gateTxt" style="font-size:13px">Waiting for a payment.</div>
+          </div>
+          <div class="verdict" id="verdict"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACTIVITY -->
+    <section data-v="activity" class="hidden">
+      <div class="card">
+        <h3>Activity</h3>
+        <table><thead><tr><th>Payee</th><th>Status</th><th class="amt">Amount</th><th></th></tr></thead><tbody id="actRows"></tbody></table>
+      </div>
+    </section>
+
+    <!-- PAYEES -->
+    <section data-v="payees" class="hidden">
+      <div class="card">
+        <h3>Allowlist</h3>
+        <p class="muted" style="margin-top:-6px">Only these addresses can ever receive money. Changing the list needs the owner key (a multisig), not the operator key that sends payroll.</p>
+        <table><thead><tr><th>Payee</th><th>Address</th><th>Status</th></tr></thead><tbody id="payeeRows"></tbody></table>
+      </div>
+    </section>
+
+    <!-- CIRCUIT -->
+    <section data-v="circuit" class="hidden">
+      <div class="grid g2">
+        <div class="card">
+          <h3>Proof, not promises</h3>
+          <p class="muted">The spend policy is a 395-gate NAND netlist taped out on TapeOut. The vault packs each payment into 67 bits, calls the processor's <span class="mono">eval()</span>, and only pays on <b>ALLOW</b>. Anyone can read the netlist on chain and check it.</p>
+          <div class="proof">
+            <div class="row"><span class="subtle">Circuit</span><span class="mono" id="cNand"></span></div>
+            <div class="row"><span class="subtle">Pins</span><span class="mono" id="cIo"></span></div>
+            <div class="row"><span class="subtle">Netlist</span><span class="mono" id="cBytes"></span></div>
+            <div class="row"><span class="subtle">Processor</span><span class="mono" id="cProc"></span></div>
+            <div class="row"><span class="subtle">Circuit id</span><span class="mono" id="cId"></span></div>
+            <div class="row"><span class="subtle">Evaluated</span><span id="cWhere"></span></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>What the gates compute</h3>
+<pre class="mono" style="white-space:pre-wrap;color:var(--ink-muted);font-size:13px;line-height:1.6;margin:0">over  = amount + paid_today &gt; daily_limit
+large = amount &gt; timelock_threshold
+ok    = on_allowlist AND NOT frozen AND NOT over
+
+ALLOW = ok AND (NOT large OR timelock_elapsed)
+WAIT  = ok AND large AND NOT timelock_elapsed
+BLOCK = neither</pre>
+          <p class="subtle" style="font-size:13px;margin-bottom:0">16-bit adder + two 16/17-bit comparators + control, 395 NAND. Values are whole dollars; payments round up, so the circuit never under-counts.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script src="vendor/ethers.umd.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/build.js"></script>
+<script src="js/brand.js"></script>
+<script src="js/tap02.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
