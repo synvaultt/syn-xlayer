@@ -64,6 +64,8 @@
 }
 
 @layer components{
+  .mark-volt{color:var(--ink);background:linear-gradient(transparent 62%,var(--volt) 62%,var(--volt) 92%,transparent 92%);padding:0 .08em;margin:0 -.08em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  .dark .mark-volt{color:var(--volt);background:none}
   .label{font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--subtle)}
   .card{background:var(--surface);border:1px solid var(--line);border-radius:20px}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border-radius:12px;padding:.65rem 1.1rem;font-weight:500;font-size:15px;border:1px solid var(--line);background:var(--surface);color:var(--ink);transition:transform .12s ease,background-color .2s,border-color .2s,box-shadow .2s;cursor:pointer;white-space:nowrap}

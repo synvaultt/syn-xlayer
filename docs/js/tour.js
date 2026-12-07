@@ -1,93 +1,183 @@
-/* First-visit guided tour. Replay any time from the "?" button. */
+/* First-visit tour: a fixed modal (bottom sheet on phones) with an animated illustration per step.
+   Replay any time from the "?" button. */
 (() => {
-  const KEY = "syn-tour-done-v1";
+  const KEY = "syn-tour-done-v2";
   const $ = (s) => document.querySelector(s);
-  const mobile = () => matchMedia("(max-width: 1023px)").matches;
-  const STEPS = [
-    { view: "overview", target: null, kicker: "Welcome", title: "This is a vault that says no.", body: "Syn holds your company's stablecoins. Every payment is checked by a 395-gate circuit on X Layer before a cent moves. Six quick steps." },
-    { view: "overview", target: "#tStats", kicker: "1 · Your money", title: "Balance, today's spend, blocked attempts", body: "The bar fills as payroll goes out. When it hits the daily limit, the circuit starts saying no." },
-    { view: "overview", target: "#tPolicy", kicker: "2 · The rules", title: "The owner sets the policy", body: "Allowlist, daily limit and timelock. Only the owner (a multisig) can change them, or freeze everything with one click." },
-    { view: "pay", target: "#tPayForm", kicker: "3 · Pay", title: "The operator only asks", body: "Pick a payee and an amount. Try the scenarios below the form: payroll, a big supplier, and a stolen key trying to drain $250k." },
-    { view: "pay", target: "#tCircuit", kicker: "4 · The circuit decides", title: "67 bits in, one verdict out", body: "ALLOW pays now. WAIT queues behind the timelock. BLOCK moves nothing and records the attempt." },
-    { view: "activity", target: "#tActivity", kicker: "5 · Evidence", title: "Every decision is logged", body: "Paid, queued and blocked payments, with the amount struck through when Syn said no. Queued ones get a Release button." },
-    { view: null, target: "#helpBtn", kicker: "6 · Anytime", title: "Need this again?", body: "The ? button replays the tour, answers common questions and links to the docs. Now go try to drain it.", last: true },
-  ];
-  let i = 0, open = false;
+  const sym = (bar = "var(--volt)", cls = "") => `<svg viewBox="0 0 64 64" class="${cls}" aria-hidden="true"><rect x="27" y="4" width="10" height="15" fill="currentColor"/><rect x="27" y="45" width="10" height="15" fill="currentColor"/><line class="t-bar" x1="12" y1="18.7" x2="52" y2="45.3" stroke="${bar}" stroke-width="10"/></svg>`;
 
-  const dots = () => STEPS.map((_, k) => `<span class="h-1.5 rounded-full transition-all duration-300 ${k === i ? "w-5 bg-volt" : "w-1.5 bg-line"}"></span>`).join("");
-
-  function place() {
-    const s = STEPS[i], spot = $("#tourSpot"), card = $("#tourCard");
-    const vw = innerWidth, vh = innerHeight, pad = 8;
-    let r = null;
-    if (s.target) { const el = $(s.target); if (el && el.offsetParent !== null) r = el.getBoundingClientRect(); }
-    if (!r) {
-      spot.style.opacity = "1"; spot.style.top = vh / 2 + "px"; spot.style.left = vw / 2 + "px"; spot.style.width = "0px"; spot.style.height = "0px";
-      const cw = card.offsetWidth, ch = card.offsetHeight;
-      card.style.left = (vw - cw) / 2 + "px"; card.style.top = Math.max(16, (vh - ch) / 2) + "px";
-      return;
-    }
-    spot.style.opacity = "1";
-    spot.style.top = r.top - pad + "px"; spot.style.left = r.left - pad + "px";
-    spot.style.width = r.width + pad * 2 + "px"; spot.style.height = r.height + pad * 2 + "px";
-    const cw = card.offsetWidth, ch = card.offsetHeight;
-    if (mobile()) { card.style.left = (vw - cw) / 2 + "px"; card.style.top = (r.top > vh / 2 ? 16 : vh - ch - 16) + "px"; return; }
-    let top = r.bottom + 16, left = Math.min(Math.max(16, r.left), vw - cw - 16);
-    if (top + ch > vh - 16) top = r.top - ch - 16;
-    if (top < 16) { top = Math.max(16, Math.min(vh - ch - 16, r.top)); left = r.right + 16 + cw < vw ? r.right + 16 : Math.max(16, r.left - cw - 16); }
-    card.style.top = top + "px"; card.style.left = left + "px";
-  }
-
-  async function show(k) {
-    i = Math.max(0, Math.min(STEPS.length - 1, k));
-    const s = STEPS[i], card = $("#tourCard");
-    if (s.view && window.SynApp && window.SynApp.view() !== s.view) { window.SynApp.go(s.view); await new Promise((r) => setTimeout(r, 380)); }
-    if (s.target) { const el = $(s.target); if (el) { el.scrollIntoView({ block: mobile() ? "start" : "center", behavior: "smooth" }); await new Promise((r) => setTimeout(r, 420)); } }
-    card.innerHTML = `
-      <div class="animate-pop">
-        <div class="flex items-center justify-between"><span class="label !text-volt-text">${s.kicker}</span><button data-t="skip" class="text-[13px] text-subtle hover:text-ink">${s.last ? "" : "Skip tour"}</button></div>
-        <h3 class="mt-2 font-display text-xl font-semibold leading-tight tracking-tight">${s.title}</h3>
-        <p class="mt-2 text-[15px] leading-relaxed text-muted">${s.body}</p>
-        <div class="mt-5 flex items-center justify-between gap-3">
-          <div class="flex items-center gap-1.5">${dots()}</div>
-          <div class="flex gap-2">${i > 0 ? '<button data-t="back" class="btn btn-sm">Back</button>' : ""}<button data-t="next" class="btn btn-volt btn-sm">${s.last ? "Got it" : i === 0 ? "Start" : "Next"}</button></div>
+  const ART = {
+    welcome: () => `
+      <div class="t-wall absolute inset-0 opacity-60"></div>
+      <div class="relative flex flex-col items-center gap-3">
+        <div class="t-lock size-20 text-ink">${sym()}</div>
+        <div class="t-in font-display text-lg font-semibold tracking-tight" style="--d:.5s">Hackers ask. <span class="mark-volt">Syn says no.</span></div>
+      </div>`,
+    money: () => `
+      <div class="grid w-[86%] grid-cols-3 gap-2">
+        ${[["Balance", "$300k"], ["Paid today", "$21.5k"], ["Blocked", "1"]].map(([l, v], i) => `
+          <div class="t-in rounded-xl border border-line bg-surface p-3" style="--d:${0.1 + i * 0.12}s"><div class="label !text-[9px]">${l}</div><div class="mt-1 font-display text-lg font-semibold tracking-tight">${v}</div></div>`).join("")}
+        <div class="t-in col-span-3 rounded-xl border border-line bg-surface p-3" style="--d:.5s">
+          <div class="flex justify-between text-[11px] text-subtle"><span>Paid today</span><span>limit $50,000</span></div>
+          <div class="mt-2 h-2 overflow-hidden rounded-full bg-surface-2"><div class="t-fill h-full rounded-full bg-volt" style="--w:43%"></div></div>
         </div>
-      </div>`;
-    card.querySelector('[data-t="next"]').onclick = () => (s.last ? end() : show(i + 1));
-    const back = card.querySelector('[data-t="back"]'); if (back) back.onclick = () => show(i - 1);
-    const skip = card.querySelector('[data-t="skip"]'); if (skip) skip.onclick = end;
-    place();
-    card.querySelector('[data-t="next"]').focus({ preventScroll: true });
+      </div>`,
+    rules: () => `
+      <div class="flex w-[86%] flex-col gap-1.5">
+        ${[["Allowlist", "5 addresses"], ["Daily limit", "$50,000"], ["Timelock", "> $20,000 waits"], ["Freeze", "one click"]].map(([a, b], i) => `
+          <div class="t-in flex items-center justify-between rounded-xl border border-line bg-surface px-3 py-1.5" style="--d:${0.15 + i * 0.15}s">
+            <span class="flex items-center gap-2 text-[13px] font-medium"><span class="t-check grid size-5 place-items-center rounded-full bg-volt text-graphite" style="--d:${0.35 + i * 0.15}s"><svg viewBox="0 0 24 24" class="size-3" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>${a}</span>
+            <span class="font-mono text-[12px] text-subtle">${b}</span></div>`).join("")}
+      </div>`,
+    pay: () => `
+      <div class="w-[80%] rounded-2xl border border-line bg-surface p-3">
+        <div class="label !text-[9px]">To</div>
+        <div class="mt-1 flex items-center gap-2 rounded-lg border border-line bg-bg px-3 py-1.5 text-[13px]"><span class="grid size-6 place-items-center rounded-full bg-surface-2 text-[10px] font-semibold">AR</span>Ana Ribeiro · Lisbon</div>
+        <div class="label mt-2 !text-[9px]">Amount</div>
+        <div class="mt-1 rounded-lg border border-volt bg-bg px-3 py-1.5 font-mono text-[14px]"><span class="t-type">$4,800</span><span class="t-caret">|</span></div>
+        <div class="t-press mt-2.5 rounded-lg bg-volt py-2 text-center text-[13px] font-semibold text-graphite">Ask the circuit &amp; pay</div>
+      </div>`,
+    circuit: () => `
+      <div class="flex w-[90%] items-center justify-between gap-3">
+        <div class="flex flex-col gap-[3px]">${Array.from({ length: 5 }, (_, r) => `<div class="flex gap-[3px]">${Array.from({ length: 6 }, (_, c) => `<span class="t-bit size-2.5 rounded-[2px] bg-surface-2" style="--d:${(r * 6 + c) * 0.03}s"></span>`).join("")}</div>`).join("")}</div>
+        <div class="t-wire h-[2px] flex-1 rounded bg-line"><i class="t-pkt block size-2.5 -translate-y-1 rounded-full bg-ink"></i></div>
+        <div class="t-chip grid size-20 shrink-0 place-items-center rounded-2xl border-2 border-line bg-surface"><div class="grid grid-cols-4 gap-1">${Array.from({ length: 16 }, (_, k) => `<span class="t-gate size-2 rounded-[2px] bg-surface-2" style="--d:${(k % 5) * 0.09}s"></span>`).join("")}</div></div>
+        <div class="flex flex-col gap-1.5">
+          <span class="t-out badge badge-paid" style="--d:0s">Allow</span>
+          <span class="t-out badge badge-queued" style="--d:1.2s">Wait</span>
+          <span class="t-out badge badge-blocked" style="--d:2.4s">Block</span>
+        </div>
+      </div>`,
+    evidence: () => `
+      <div class="flex w-[86%] flex-col gap-1.5">
+        ${[["?", "0x9f3a…3a4b", "Blocked", "blocked", "$250,000", true], ["NC", "Northwind Cloud", "Queued", "queued", "$26,000"], ["AR", "Ana Ribeiro", "Paid", "paid", "$6,400"]].map(([i, n, s, k, a, strike], j) => `
+          <div class="t-row flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2" style="--d:${0.1 + j * 0.18}s">
+            <span class="grid size-6 place-items-center rounded-full bg-surface-2 text-[10px] font-semibold text-muted">${i}</span>
+            <span class="flex-1 truncate text-[13px]">${n}</span>
+            <span class="badge badge-${k} !text-[9px]">${s}</span>
+            <span class="relative font-mono text-[12px] ${strike ? "text-subtle" : ""}">${a}${strike ? '<i class="t-strike absolute left-[-3px] right-[-3px] top-1/2 h-[2.5px] -rotate-6 rounded bg-volt"></i>' : ""}</span>
+          </div>`).join("")}
+      </div>`,
+    help: () => `
+      <div class="relative grid place-items-center">
+        <span class="t-ring absolute size-16 rounded-2xl border-2 border-volt"></span>
+        <span class="t-ring absolute size-16 rounded-2xl border-2 border-volt" style="animation-delay:.8s"></span>
+        <span class="relative grid size-16 place-items-center rounded-2xl border border-line bg-surface text-ink shadow-lg"><span class="size-8">${window.SynUI.I.help}</span></span>
+      </div>`,
+  };
+
+  const STEPS = [
+    { art: "welcome", kicker: "Welcome", title: "A vault that says no.", body: "Syn holds your team's stablecoins. Every payment passes a 395-gate circuit on X Layer before a cent moves." },
+    { art: "money", kicker: "1 · Overview", title: "Your money at a glance", body: "Balance, what was paid today against the daily limit, and how many attempts Syn blocked." },
+    { art: "rules", kicker: "2 · Rules", title: "The owner sets the policy", body: "Allowlist, daily limit and timelock. Only the owner (a multisig) can change them, or freeze everything." },
+    { art: "pay", kicker: "3 · Pay", title: "The operator only asks", body: "Pick a payee and an amount. The scenarios under the form let you try payroll, a big supplier and a stolen key." },
+    { art: "circuit", kicker: "4 · Circuit", title: "67 bits in, one verdict out", body: "ALLOW pays now. WAIT queues behind the timelock. BLOCK moves nothing and records the attempt." },
+    { art: "evidence", kicker: "5 · Activity", title: "Every decision is logged", body: "Paid, queued and blocked, with the amount struck through when Syn said no." },
+    { art: "help", kicker: "Done", title: "Help is one tap away", body: "The ? button replays this tour and answers common questions. Now go try to drain it.", last: true },
+  ];
+
+  let i = 0, open = false;
+  const css = `
+    #tourArt .t-in{opacity:0;transform:translateY(10px);animation:tIn .55s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:var(--d,0s)}
+    @keyframes tIn{to{opacity:1;transform:none}}
+    #tourArt .t-lock{animation:tPop .6s cubic-bezier(.2,.9,.3,1.3) both}
+    #tourArt .t-lock .t-bar{transform-origin:32px 32px;animation:tSwing 1.1s .25s cubic-bezier(.2,.8,.2,1) both}
+    @keyframes tSwing{from{transform:rotate(-80deg);opacity:0}60%{opacity:1}to{transform:none}}
+    @keyframes tPop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+    #tourArt .t-fill{width:0;animation:tFill 1.2s .6s cubic-bezier(.2,.8,.2,1) forwards}
+    @keyframes tFill{to{width:var(--w)}}
+    #tourArt .t-check{transform:scale(0);animation:tPop .4s cubic-bezier(.2,.9,.3,1.4) forwards;animation-delay:var(--d)}
+    #tourArt .t-type{display:inline-block;overflow:hidden;white-space:nowrap;vertical-align:bottom;width:0;animation:tType 1s .4s steps(6) forwards}
+    @keyframes tType{to{width:6ch}}
+    #tourArt .t-caret{animation:tBlink 1s steps(1) infinite;color:var(--volt-text)}
+    @keyframes tBlink{50%{opacity:0}}
+    #tourArt .t-press{animation:tPress 2.6s 1.5s ease infinite}
+    @keyframes tPress{0%,100%{transform:none;box-shadow:none}8%{transform:scale(.96)}16%{transform:none;box-shadow:0 0 0 6px var(--volt-tint)}40%{box-shadow:0 0 0 0 transparent}}
+    #tourArt .t-bit{animation:tBit 3.6s infinite;animation-delay:var(--d)}
+    @keyframes tBit{0%,20%{background:var(--surface-2)}25%,55%{background:var(--subtle)}60%,100%{background:var(--surface-2)}}
+    #tourArt .t-pkt{animation:tPkt 1.2s cubic-bezier(.5,0,.5,1) infinite}
+    @keyframes tPkt{from{transform:translate(0,-4px)}to{transform:translate(calc(var(--wl,40px)),-4px);opacity:.2}}
+    #tourArt .t-wire{--wl:100%;position:relative}
+    #tourArt .t-wire .t-pkt{position:absolute;left:0;top:0;animation:tPkt2 1.2s cubic-bezier(.5,0,.5,1) infinite}
+    @keyframes tPkt2{from{left:0}to{left:calc(100% - 10px)}}
+    #tourArt .t-chip{animation:tChip 1.2s infinite}
+    @keyframes tChip{0%,100%{border-color:var(--line)}50%{border-color:var(--volt)}}
+    #tourArt .t-gate{animation:tGate .6s infinite alternate;animation-delay:var(--d)}
+    @keyframes tGate{to{background:var(--volt)}}
+    #tourArt .t-out{opacity:.25;animation:tOut 3.6s infinite;animation-delay:var(--d)}
+    @keyframes tOut{0%,5%{opacity:.25;transform:none}10%,30%{opacity:1;transform:translateX(-3px) scale(1.06)}35%,100%{opacity:.25;transform:none}}
+    #tourArt .t-row{opacity:0;transform:translateX(-14px);animation:tRow .5s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:var(--d)}
+    @keyframes tRow{to{opacity:1;transform:none}}
+    #tourArt .t-strike{transform-origin:left;transform:rotate(-6deg) scaleX(0);animation:tStrike .45s .9s cubic-bezier(.2,.8,.2,1) forwards}
+    @keyframes tStrike{to{transform:rotate(-6deg) scaleX(1)}}
+    #tourArt .t-ring{animation:tRing 1.6s ease-out infinite}
+    @keyframes tRing{from{transform:scale(1);opacity:.8}to{transform:scale(1.9);opacity:0}}
+    #tourArt .t-wall{background-image:radial-gradient(var(--line) 1px,transparent 1.2px);background-size:16px 16px}
+    #tourArt>.t-stage{animation:tStage .45s cubic-bezier(.2,.8,.2,1) both}
+    @keyframes tStage{from{opacity:0;transform:translateX(var(--from,24px))}to{opacity:1;transform:none}}
+    #tourText.t-swap{animation:tStage .45s cubic-bezier(.2,.8,.2,1) both}
+    @media (prefers-reduced-motion:reduce){#tourArt *{animation:none!important;opacity:1!important;transform:none!important;width:auto}}
+  `;
+
+  function render(dir = 1) {
+    const s = STEPS[i];
+    $("#tourKicker").textContent = s.kicker;
+    $("#tourTitle").textContent = s.title;
+    $("#tourBody").textContent = s.body;
+    const t = $("#tourText"); t.classList.remove("t-swap"); void t.offsetWidth; t.style.setProperty("--from", dir * 24 + "px"); t.classList.add("t-swap");
+    $("#tourArt").innerHTML = `<div class="t-stage grid size-full place-items-center" style="--from:${dir * 24}px">${ART[s.art]()}</div>`;
+    $("#tourBar").style.width = ((i + 1) / STEPS.length) * 100 + "%";
+    $("#tourDots").innerHTML = STEPS.map((_, k) => `<button aria-label="Step ${k + 1}" data-k="${k}" class="h-1.5 rounded-full transition-all duration-300 ${k === i ? "w-5 bg-volt" : "w-1.5 bg-line hover:bg-subtle"}"></button>`).join("");
+    $$("#tourDots [data-k]").forEach((b) => b.onclick = () => go(+b.dataset.k));
+    $("#tourBack").style.visibility = i === 0 ? "hidden" : "visible";
+    $("#tourNext").textContent = s.last ? "Start using Syn" : i === 0 ? "Show me" : "Next";
+    $("#tourSkip").style.visibility = s.last ? "hidden" : "visible";
   }
+  const $$ = (s) => Array.from(document.querySelectorAll(s));
+  function go(k) { const d = k >= i ? 1 : -1; i = Math.max(0, Math.min(STEPS.length - 1, k)); render(d); }
+  function next() { STEPS[i].last ? end() : go(i + 1); }
 
   function start() {
-    open = true;
-    const t = $("#tour"); t.classList.remove("hidden"); t.style.opacity = "0";
-    requestAnimationFrame(() => { t.style.transition = "opacity .3s"; t.style.opacity = "1"; });
-    show(0);
+    open = true; i = 0;
+    const t = $("#tour"), box = $("#tourBox"), shade = $("#tourShade");
+    t.classList.remove("hidden");
+    render(1);
+    requestAnimationFrame(() => requestAnimationFrame(() => { shade.style.opacity = "1"; box.style.opacity = "1"; box.style.transform = "none"; }));
+    setTimeout(() => $("#tourNext").focus({ preventScroll: true }), 350);
   }
   function end() {
     open = false;
     try { localStorage.setItem(KEY, "1"); } catch (e) {}
-    const t = $("#tour"); t.style.opacity = "0";
-    setTimeout(() => t.classList.add("hidden"), 300);
-    if (window.SynApp) window.SynApp.go("overview");
-    const p = $("#helpPing"); p.classList.remove("hidden"); p.classList.add("animate-pulse-soft");
+    const t = $("#tour"), box = $("#tourBox"), shade = $("#tourShade");
+    shade.style.opacity = "0"; box.style.opacity = "0"; box.style.transform = "";
+    setTimeout(() => t.classList.add("hidden"), 400);
+    const p = $("#helpPing"); if (p) { p.classList.remove("hidden"); p.classList.add("animate-pulse-soft"); }
   }
 
-  addEventListener("resize", () => open && place());
-  addEventListener("scroll", () => open && place(), { passive: true });
-  document.addEventListener("keydown", (e) => {
-    if (!open) return;
-    if (e.key === "Escape") end();
-    if (e.key === "ArrowRight") STEPS[i].last ? end() : show(i + 1);
-    if (e.key === "ArrowLeft") show(i - 1);
-  });
+  function wire() {
+    const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
+    $("#tourNext").onclick = next;
+    $("#tourBack").onclick = () => go(i - 1);
+    $("#tourSkip").onclick = end;
+    $("#tourShade").onclick = end;
+    document.addEventListener("keydown", (e) => {
+      if (!open) return;
+      if (e.key === "Escape") end();
+      if (e.key === "ArrowRight") next();
+      if (e.key === "ArrowLeft") go(i - 1);
+    });
+    // swipe on phones
+    let x0 = null;
+    const box = $("#tourBox");
+    box.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    box.addEventListener("touchend", (e) => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) dx < 0 ? next() : go(i - 1); x0 = null; });
+  }
+
   function maybeStart() {
     let done = false; try { done = !!localStorage.getItem(KEY); } catch (e) {}
     const q = new URLSearchParams(location.search);
-    if ((!done && q.get("tour") !== "0") || q.get("tour") === "1") setTimeout(start, 600);
+    if ((!done && q.get("tour") !== "0") || q.get("tour") === "1") setTimeout(start, 500);
   }
+  wire();
   if (window.SYN_READY) maybeStart(); else document.addEventListener("syn:ready", maybeStart, { once: true });
   window.SynTour = { start, end };
 })();

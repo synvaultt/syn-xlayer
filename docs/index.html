@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="overflow-x-hidden">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#14170F">
 <link rel="icon" href="favicon.svg">
 <script>(()=>{try{const t=localStorage.getItem("syn-theme");const d=t?t==="dark":!matchMedia("(prefers-color-scheme: light)").matches;document.documentElement.classList.toggle("dark",d)}catch(e){document.documentElement.classList.add("dark")}})()</script>
-<link rel="stylesheet" href="css/tw.css?v=20261207c">
+<link rel="stylesheet" href="css/tw.css?v=20261207e">
 </head>
 <body class="overflow-x-hidden bg-bg text-ink antialiased">
 
@@ -36,12 +36,12 @@
 <section class="relative overflow-hidden pt-28 pb-16 sm:pt-36 sm:pb-24">
   <div id="heroWall" class="pointer-events-none absolute inset-y-0 right-0 hidden w-full opacity-90 md:block md:w-[62%]" style="-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.25) 30%,#000 80%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.25) 30%,#000 80%)"></div>
   <div class="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-bg"></div>
-  <div class="relative mx-auto grid max-w-6xl items-center gap-12 px-5 md:grid-cols-[1.05fr_.95fr]">
+  <div class="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-5 md:grid-cols-[1.05fr_.95fr]">
     <div class="min-w-0">
       <div class="animate-rise inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 px-3 py-1.5 text-[13px] text-muted backdrop-blur" style="animation-delay:.05s">
         <span class="size-2 rounded-full bg-volt animate-pulse-soft"></span> Live on X Layer · policy taped out on TapeOut
       </div>
-      <h1 class="animate-rise mt-6 font-display text-[clamp(48px,8vw,92px)] font-semibold leading-[.92] tracking-[-.055em]" style="animation-delay:.12s">Hackers ask.<br><span class="text-volt-text">Syn says no.</span></h1>
+      <h1 class="animate-rise mt-6 font-display text-[clamp(48px,8vw,92px)] font-semibold leading-[.92] tracking-[-.055em]" style="animation-delay:.12s">Hackers ask.<br><span class="mark-volt">Syn says no.</span></h1>
       <p class="animate-rise mt-6 max-w-xl text-lg leading-relaxed text-muted sm:text-xl" style="animation-delay:.22s">The treasury for teams paid in stablecoins. Every payment passes a <b class="font-semibold text-ink">395-gate circuit on X Layer</b>. Payroll goes out. A stolen key gets nothing.</p>
       <div class="animate-rise mt-8 flex flex-wrap gap-3" style="animation-delay:.32s">
         <a href="app.html" class="btn btn-volt !px-5 !py-3 !text-base">Open the app <span class="size-4" data-icon="arrow"></span></a>
@@ -99,7 +99,7 @@
     <p class="mt-4 text-lg text-muted">Teams pay contractors in USDT and USDC from a hot wallet. Policy lives in a dashboard the attacker never sees. Syn moves the policy into the vault's path: <b class="text-ink">no ALLOW, no transfer.</b></p>
   </div>
 
-  <div class="reveal mt-12 grid gap-4 md:grid-cols-3">
+  <div class="reveal mt-12 grid grid-cols-1 gap-4 md:grid-cols-3">
     <button class="demo-card card group p-6 text-left transition hover:-translate-y-1 hover:border-ok/60" data-s="0">
       <div class="flex items-center justify-between"><span class="badge badge-paid">Allow</span><span class="font-mono text-sm text-subtle">$4,800</span></div>
       <h3 class="mt-5 font-display text-xl font-semibold tracking-tight">Payroll to Ana</h3>
@@ -182,14 +182,14 @@
 
 <!-- CTA -->
 <section class="px-5 pb-20">
-  <div class="reveal relative mx-auto max-w-6xl overflow-hidden rounded-[28px] bg-graphite dark:border dark:border-line px-6 py-16 text-offwhite sm:px-14 sm:py-20">
-    <div id="ctaWall" class="pointer-events-none absolute inset-0 opacity-80" style="-webkit-mask-image:linear-gradient(90deg,transparent 25%,#000 85%);mask-image:linear-gradient(90deg,transparent 25%,#000 85%);--ink:#F2F2EA;--volt:#D0E846;--dim-sym:#2D3224;--dim-bar:#3F4632"></div>
+  <div class="reveal relative mx-auto max-w-6xl overflow-hidden rounded-[28px] border border-line bg-surface px-6 py-16 sm:px-14 sm:py-20">
+    <div id="ctaWall" class="pointer-events-none absolute inset-0 opacity-90" style="-webkit-mask-image:linear-gradient(90deg,transparent 25%,#000 85%);mask-image:linear-gradient(90deg,transparent 25%,#000 85%)"></div>
     <div class="relative max-w-xl">
-      <h2 class="font-display text-4xl font-semibold leading-[.95] tracking-[-.05em] sm:text-6xl">Make your treasury<br><span class="text-volt-bright">say no.</span></h2>
-      <p class="mt-5 text-lg text-[#C9CBBD]">Open the demo vault in seconds. Deploy your own on X Layer in seven signed steps.</p>
+      <h2 class="font-display text-4xl font-semibold leading-[.95] tracking-[-.05em] sm:text-6xl">Make your treasury<br><span class="mark-volt">say no.</span></h2>
+      <p class="mt-5 text-lg text-muted">Open the demo vault in seconds. Deploy your own on X Layer in seven signed steps.</p>
       <div class="mt-8 flex flex-wrap gap-3">
-        <a href="app.html" class="btn !border-volt-bright !bg-volt-bright !px-5 !py-3 !text-base !font-semibold !text-graphite">Open the app <span class="size-4" data-icon="arrow"></span></a>
-        <a href="setup.html" class="btn !border-[#2D3224] !bg-transparent !px-5 !py-3 !text-base !text-offwhite hover:!bg-[#262B1F]">Deploy a vault</a>
+        <a href="app.html" class="btn btn-volt !px-5 !py-3 !text-base">Open the app <span class="size-4" data-icon="arrow"></span></a>
+        <a href="setup.html" class="btn !px-5 !py-3 !text-base">Deploy a vault</a>
       </div>
     </div>
   </div>
@@ -207,12 +207,12 @@
   <p class="mx-auto max-w-6xl px-5 pb-10 text-xs text-subtle">Hackathon build for X Layer TapeOut Accelerate. Unaudited. Demo stablecoin only.</p>
 </footer>
 
-<script src="js/build.js?v=20261207c"></script>
-<script src="js/brand.js?v=20261207c"></script>
-<script src="js/tap02.js?v=20261207c"></script>
-<script src="js/ui.js?v=20261207c"></script>
-<script src="js/faq.js?v=20261207c"></script>
-<script src="js/flow.js?v=20261207c"></script>
+<script src="js/build.js?v=20261207e"></script>
+<script src="js/brand.js?v=20261207e"></script>
+<script src="js/tap02.js?v=20261207e"></script>
+<script src="js/ui.js?v=20261207e"></script>
+<script src="js/faq.js?v=20261207e"></script>
+<script src="js/flow.js?v=20261207e"></script>
 <script>
 (() => {
   const B = SYN_BUILD, T = TAP02, NL = T.hexToBytes(B.guard.netlist), $ = (s) => document.querySelector(s);
